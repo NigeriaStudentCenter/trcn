@@ -1,0 +1,17 @@
+name = "trcn-ai-tutor"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# "anthropic" or "openai"
+PROVIDER = "anthropic"
+# Set to the model name your provider account uses, e.g. an Anthropic Claude model id.
+MODEL = ""
+MAX_TOKENS = "600"
+RATE_PER_MIN = "20"
+ALLOWED_ORIGINS = "https://trcncpd.com,https://www.trcncpd.com,https://trcn.bsoedu.org"
+ALLOW_LOCALHOST = "false"
+
+# Secrets (never put keys in this file):
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   or: npx wrangler secret put OPENAI_API_KEY

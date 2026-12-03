@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Build the demo site (trcn.bsoedu.org) into dist-demo/ from the full site.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 tools/build_content.py
+rm -rf dist-demo && mkdir -p dist-demo/content
+cp -r index.html assets dist-demo/
+cp content/demo.json dist-demo/content/demo.json
+cat > dist-demo/config.js <<'CFG'
+window.TRCN_CONFIG = {
+  site: "demo",
+  dataUrl: "content/demo.json",
+  fullCourseUrl: "https://trcncpd.com",
+  demoUrl: "https://trcn.bsoedu.org",
+  aiEndpoint: ""
+};
+CFG
+# keep the same AI endpoint as the full site
+EP=$(sed -n 's/.*aiEndpoint: *"\([^"]*\)".*/\1/p' config.js)
+sed -i "s#aiEndpoint: \"\"#aiEndpoint: \"$EP\"#" dist-demo/config.js
+echo "trcn.bsoedu.org" > dist-demo/CNAME
+touch dist-demo/.nojekyll
+cp tools/demo-README.md dist-demo/README.md
+echo "Demo built in dist-demo/ ($(du -sh dist-demo | cut -f1))"
