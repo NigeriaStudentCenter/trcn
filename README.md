@@ -17,7 +17,7 @@ A static site, with no build step needed to serve it:
 | `assets/js/app.js` | Router and all views |
 | `assets/js/scene3d.js` | Three.js 3D background (crystal, domain orbs, particle network) and card tilt |
 | `assets/js/classroom3d.js` | Three.js 3D classroom used by the video-simulation player |
-| `assets/js/ai.js` | AI tutor client, with an offline fallback that searches the course text |
+| `assets/js/ai.js` | Online Tutor client, with an offline fallback that searches the course text |
 | `assets/js/store.js` | Learner progress in the browser (localStorage), with export and import |
 | `assets/vendor/` | three.js, marked, DOMPurify (self-hosted) |
 | `content/raw/*.md` | Course text exported from the course documents (source of truth) |
@@ -58,7 +58,7 @@ In GoDaddy, open *bsoedu.org → DNS* and add:
 
 Then in each repository on GitHub: *Settings → Pages → Build and deployment: Deploy from a branch → `main` / `(root)`*, enter the custom domain (`trcncpd.com` or `trcn.bsoedu.org`), wait for the DNS check, and tick **Enforce HTTPS**. The `CNAME` file in each repository already holds the right domain.
 
-## Turning on the AI tutor
+## Turning on the Online Tutor
 
 Until this is done, the tutor runs in **offline mode** (it searches the course text and gives keyword-based feedback).
 
@@ -72,7 +72,7 @@ The Worker only accepts requests from trcncpd.com and trcn.bsoedu.org, limits ea
 
 ## Privacy
 
-Learner data (profile, notes, answers, signatures) stays in the learner's browser. Questions sent to the AI tutor go to the Worker and the AI provider; nothing is stored by the Worker.
+Learner data (profile, notes, answers, signatures) stays in the learner's browser. Questions sent to the Online Tutor go to the Worker and the AI provider; nothing is stored by the Worker.
 
 ## Content notes
 

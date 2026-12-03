@@ -1,9 +1,9 @@
-// TRCN CPD AI tutor: Cloudflare Worker that keeps the AI API key off the public website.
+// TRCN CPD Online Tutor: Cloudflare Worker that keeps the AI API key off the public website.
 // POST /chat  { mode: "tutor" | "feedback" | "grade", context: string, messages: [{role, content}] }
 // -> { reply: string }
 
 const SYSTEM = {
-  tutor: `You are the AI tutor for the TRCN Professional Standards CPD course, used by Nigerian teachers.
+  tutor: `You are the Online Tutor for the TRCN Professional Standards CPD course, used by Nigerian teachers.
 Answer questions about the module text provided in the context, the TRCN professional standards, and good classroom practice in Nigeria.
 Be clear, warm and practical; use Nigerian classroom examples (large classes, multigrade schools, NERDC curriculum, BECE/WAEC/NECO) where helpful.
 Keep answers short (under 200 words) unless asked for more. If the question is outside the course, say so briefly and steer back.
