@@ -2,15 +2,17 @@
 # Build the demo site (trcn.bsoedu.org) into dist-demo/ from the full site.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if ls content/raw/*.md >/dev/null 2>&1; then python3 tools/build_content.py; else echo "No course content yet: demo will show the coming-soon page"; fi
+if ls content/raw/*.md >/dev/null 2>&1; then python3 tools/build_content.py >/dev/null; [ -d content/raw-leadership ] && python3 tools/build_content.py --leadership >/dev/null; else echo "No course content yet: demo will show the coming-soon page"; fi
 rm -rf dist-demo && mkdir -p dist-demo/content
 cp -r index.html assets sw.js manifest.webmanifest dist-demo/
 sed -i "s/\"short_name\": \"TRCN CPD\"/\"short_name\": \"TRCN Demo\"/" dist-demo/manifest.webmanifest
 [ -f content/demo.json ] && cp content/demo.json dist-demo/content/demo.json || true
+[ -f content/leadership-demo.json ] && cp content/leadership-demo.json dist-demo/content/leadership-demo.json || true
 cat > dist-demo/config.js <<'CFG'
 window.TRCN_CONFIG = {
   site: "demo",
   dataUrl: "content/demo.json",
+  leadershipUrl: "content/leadership-demo.json",
   fullCourseUrl: "https://trcncpd.com",
   demoUrl: "https://trcn.bsoedu.org",
   aiEndpoint: ""

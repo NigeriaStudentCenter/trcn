@@ -17,8 +17,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "content" / "raw"
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+LEADERSHIP = "--leadership" in sys.argv
+RAW = Path(ARGS[0]) if ARGS else ROOT / "content" / ("raw-leadership" if LEADERSHIP else "raw")
 OUT = ROOT / "content"
+PREFIX = "L" if LEADERSHIP else ""
 
 STAGES = ["Beginner", "Proficient", "Mentor", "Distinguished"]
 DOMAIN_NAMES = {
@@ -27,9 +30,19 @@ DOMAIN_NAMES = {
     3: "Professional Conduct",
     4: "Professional Membership Obligations",
 }
+LEAD_DOMAIN_NAMES = {
+    1: "Promote School Improvement and Innovation",
+    2: "Lead Learning and Teaching",
+    3: "Enhance School Operations",
+    4: "The School as the Community's Learning Hub",
+    5: "Advance Lifelong Learning",
+}
 DEMO_MODULES = ["1.1", "2.17", "3.7", "4.14"]
+LEAD_DEMO_MODULES = ["L1.1", "L2.1"]
+if LEADERSHIP:
+    DOMAIN_NAMES, DEMO_MODULES = LEAD_DOMAIN_NAMES, LEAD_DEMO_MODULES
 
-MODULE_RE = re.compile(r"^# Module (\d+)\.(\d+):\s*(.+?)\s*$", re.M)
+MODULE_RE = re.compile(r"^# Module L?(\d+)\.(\d+):\s*(.+?)\s*$", re.M)
 SECTION_RE = re.compile(r"^## (\d+)\.\s*(.+?)\s*$", re.M)
 
 
@@ -146,7 +159,7 @@ def parse_scenes(md: str):
 
 
 def parse_module(dom: int, num: int, title: str, body: str):
-    mid = f"{dom}.{num}"
+    mid = f"{PREFIX}{dom}.{num}"
     secs = {}
     parts = list(SECTION_RE.finditer(body))
     for i, m in enumerate(parts):
@@ -272,7 +285,7 @@ def main():
             nxt = re.search(r"^# (?!Module)", body, re.M)
             if nxt:
                 body = body[: nxt.start()]
-            modules[f"{dom}.{num}"] = parse_module(dom, num, m.group(3), body)
+            modules[f"{PREFIX}{dom}.{num}"] = parse_module(dom, num, m.group(3), body)
 
     ordered = sorted(modules.values(), key=lambda x: (x["domain"], x["num"]))
     domains = []
@@ -286,14 +299,15 @@ def main():
                         "overview": overviews.get(d, ""), "subthemes": subthemes,
                         "modules": [{"id": m["id"], "title": m["title"], "subtheme": m["subtheme"]} for m in mods]})
 
-    course = {"title": "TRCN Professional Standards CPD", "edition": "2026",
+    course = {"title": "TRCN School Leadership Standards CPD" if LEADERSHIP else "TRCN Professional Standards CPD",
+              "track": "leadership" if LEADERSHIP else "teaching", "edition": "2026",
               "domains": domains, "modules": {m["id"]: m for m in ordered}}
-    (OUT / "modules.json").write_text(json.dumps(course, ensure_ascii=False), encoding="utf-8")
+    (OUT / ("leadership.json" if LEADERSHIP else "modules.json")).write_text(json.dumps(course, ensure_ascii=False), encoding="utf-8")
 
     demo = dict(course)
     demo["modules"] = {k: v for k, v in course["modules"].items() if k in DEMO_MODULES}
     demo["demo"] = True
-    (OUT / "demo.json").write_text(json.dumps(demo, ensure_ascii=False), encoding="utf-8")
+    (OUT / ("leadership-demo.json" if LEADERSHIP else "demo.json")).write_text(json.dumps(demo, ensure_ascii=False), encoding="utf-8")
 
     # Report
     print(f"Parsed {len(ordered)} modules across {len(domains)} domains")
