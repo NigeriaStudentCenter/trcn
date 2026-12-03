@@ -661,6 +661,11 @@ async function boot() {
   }
   try {
     const r = await fetch(CFG.dataUrl || "content/modules.json", { cache: "no-cache" });
+    if (r.status === 404) {
+      bg.setMode("hero");
+      app.innerHTML = `<section class="hero"><div class="wrap"><span class="eyebrow">Coming soon</span><h1>TRCN Professional Standards <span>CPD</span></h1><p class="lead">The course is being prepared. Please check back shortly.</p></div></section>`;
+      return;
+    }
     DATA = await r.json();
   } catch (e) {
     app.innerHTML = `<div class="wrap page-head"><h1>Couldn't load the course</h1><p class="muted">${esc(e.message)}</p></div>`; return;
