@@ -2,11 +2,11 @@
 # Build the demo site (trcn.bsoedu.org) into dist-demo/ from the full site.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-python3 tools/build_content.py
+if ls content/raw/*.md >/dev/null 2>&1; then python3 tools/build_content.py; else echo "No course content yet: demo will show the coming-soon page"; fi
 rm -rf dist-demo && mkdir -p dist-demo/content
 cp -r index.html assets sw.js manifest.webmanifest dist-demo/
 sed -i "s/\"short_name\": \"TRCN CPD\"/\"short_name\": \"TRCN Demo\"/" dist-demo/manifest.webmanifest
-cp content/demo.json dist-demo/content/demo.json
+[ -f content/demo.json ] && cp content/demo.json dist-demo/content/demo.json || true
 cat > dist-demo/config.js <<'CFG'
 window.TRCN_CONFIG = {
   site: "demo",
