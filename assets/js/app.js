@@ -1,8 +1,9 @@
 import { marked } from "../vendor/marked.esm.js";
 import DOMPurify from "../vendor/purify.es.mjs";
 import { store } from "./store.js";
-import { startBackground, tiltAll } from "./scene3d.js";
-import { createClassroom } from "./classroom3d.js";
+import { tiltAll } from "./tilt.js";
+import { createClassroom2D } from "./classroom2d.js";
+import { lite } from "./lite.js";
 import { askTutor, feedback, gradeQuiz, aiOnline } from "./ai.js";
 
 const CFG = window.TRCN_CONFIG || {};
@@ -307,7 +308,7 @@ function bindVideo(m) {
   const cast = [...new Set(v.scenes.flatMap(s => s.lines.map(l => l.who)).filter(w => w && !/^(class|pupils|students|all|everyone)$/i.test(w)))];
   const stageEl = $("#stage3d");
   if (classroom) classroom.dispose();
-  classroom = createClassroom(stageEl);
+  classroom = makeClassroom(stageEl);
   classroom.setCast(cast);
 
   let i = -1, playing = false, timer = null, typing = null;
@@ -649,8 +650,54 @@ function route() {
   return viewNotFound();
 }
 
+// Starts with the 2D classroom; upgrades to 3D when not in Lite mode and WebGL works.
+function makeClassroom(stageEl) {
+  const flat = createClassroom2D(stageEl);
+  let cur = flat, dead = false;
+  const st = { cast: [], scene: null, who: null };
+  if (!lite.on) {
+    import("./classroom3d.js").then(mod => {
+      if (dead) return;
+      const c = mod.createClassroom(stageEl);
+      if (c.ok === false) { c.dispose(); stageEl.classList.remove("no-webgl"); return; }
+      flat.dispose(); cur = c;
+      c.setCast(st.cast); if (st.scene) c.setScene(...st.scene); c.speak(st.who);
+    }).catch(() => {});
+  }
+  return {
+    setCast(n) { st.cast = n; cur.setCast(n); },
+    setScene(sc, n) { st.scene = [sc, n]; cur.setScene(sc, n); },
+    speak(w) { st.who = w; cur.speak(w); },
+    dispose() { dead = true; cur.dispose(); },
+  };
+}
+
+async function startBg() {
+  const canvas = $("#bg3d");
+  const noop = { setMode() {} };
+  if (lite.on) { canvas.style.display = "none"; document.body.classList.add("lite"); return noop; }
+  try { return (await import("./scene3d.js")).startBackground(canvas); }
+  catch { canvas.style.display = "none"; return noop; }
+}
+
+function setupLiteToggle() {
+  const b = $("#liteBtn"); if (!b) return;
+  const paint = () => { b.setAttribute("aria-pressed", lite.on); b.title = lite.on ? "Lite mode is on: 3D off to save data. Click to turn 3D on." : "Turn on Lite mode (saves data, no 3D)"; };
+  paint();
+  b.onclick = () => { lite.set(!lite.on); location.reload(); };
+}
+
+function registerSW() {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:" || /^(localhost|127\.)/.test(location.hostname) && !location.search.includes("sw")) return;
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
 async function boot() {
-  bg = startBackground($("#bg3d"));
+  let bgMode = "hero";
+  bg = { setMode(m) { bgMode = m; } };
+  setupLiteToggle();
+  registerSW();
+  startBg().then(b => { bg = b; b.setMode(bgMode); });
   syncStage();
   $("#stageSelect").onchange = e => { store.setStage(e.target.value); route(); };
   $("#menuBtn").onclick = () => $("#mainnav").classList.toggle("open");
