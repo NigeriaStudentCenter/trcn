@@ -6,5 +6,5 @@ window.TRCN_CONFIG = {
   fullCourseUrl: "https://trcncpd.com",
   demoUrl: "https://trcn.bsoedu.org",
   // Online Tutor endpoint (Cloudflare Worker). Leave empty to run the tutor in offline demo mode.
-  aiEndpoint: ""
+  aiEndpoint: "https://trcn-ai-tutor.john-180.workers.dev"
 };
