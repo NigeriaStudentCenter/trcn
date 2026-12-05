@@ -45,7 +45,18 @@ def cells(rng, ws):
         a, b = rng.upper().split(":")
         return [(r, c) for r in range(1, max(ws.max_row, 30) + 1)
                 for c in range(column_index_from_string(a), column_index_from_string(b) + 1)]
-    return [(c.row, c.column) for row in ws[rng.upper()] for c in (row if isinstance(row, tuple) else (row,))]
+    got = ws[rng.upper()]
+    if not isinstance(got, tuple):
+        return [(got.row, got.column)]
+    return [(c.row, c.column) for row in got for c in (row if isinstance(row, tuple) else (row,))]
+
+
+def val(v):
+    """Store plain numbers as numbers so SUM/AVERAGE work; keep codes like 007 as text."""
+    t = v.strip().replace(",", "") if re.fullmatch(r"-?[\d,]+(\.\d+)?", v.strip()) else None
+    if t is None or (len(t) > 1 and t.startswith("0") and not t.startswith("0.")):
+        return v
+    return float(t) if "." in t else int(t)
 
 
 def build_excel(steps, path):
@@ -56,11 +67,11 @@ def build_excel(steps, path):
     for op, arg in steps:
         parts = arg.split()
         if op == "type" and parts:
-            ws[parts[0].upper()] = arg[len(parts[0]):].strip()
+            ws[parts[0].upper()] = val(arg[len(parts[0]):].strip())
         elif op == "row" and parts:
             start = ws[parts[0].upper()]
             for n, v in enumerate(x.strip() for x in arg[len(parts[0]):].split(";")):
-                ws.cell(row=start.row, column=start.column + n, value=v)
+                ws.cell(row=start.row, column=start.column + n, value=val(v))
         elif op in ("bold", "fill", "wrap", "border") and parts:
             for r, c in cells(parts[0], ws):
                 cell = ws.cell(row=r, column=c)
