@@ -3,15 +3,30 @@ main = "src/index.js"
 compatibility_date = "2025-01-01"
 
 [vars]
-# "anthropic" or "openai"
+# Online Tutor
 PROVIDER = "anthropic"
-# Set to the model name your provider account uses, e.g. an Anthropic Claude model id.
 MODEL = ""
 MAX_TOKENS = "600"
 RATE_PER_MIN = "20"
 ALLOWED_ORIGINS = "https://trcncpd.com,https://www.trcncpd.com,https://trcn.bsoedu.org"
 ALLOW_LOCALHOST = "false"
+# Learner accounts, certificates and TRCN credits
+SITE_URL = "https://trcncpd.com"
+ADMIN_EMAILS = ""              # e.g. "you@trcncpd.com,colleague@trcncpd.com"
+MAIL_PROVIDER = "graph"         # "graph" = Microsoft 365, or "resend"
+MAIL_FROM = "noreply@trcncpd.com"
+MS_TENANT_ID = ""
+MS_CLIENT_ID = ""
 
-# Secrets (never put keys in this file):
-#   npx wrangler secret put ANTHROPIC_API_KEY
-#   or: npx wrangler secret put OPENAI_API_KEY
+# D1 database (create it in Cloudflare > Storage & Databases > D1, then bind it to this Worker as DB)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "trcn-lms"
+# database_id = "<your database id>"
+
+# Secrets (Cloudflare dashboard: Worker > Settings > Variables and Secrets, type "Secret"):
+#   ANTHROPIC_API_KEY (or OPENAI_API_KEY)
+#   AUTH_PEPPER      long random text, never change once learners exist
+#   CERT_SECRET      long random text, never change once certificates exist
+#   MS_CLIENT_SECRET Microsoft 365 app client secret (or RESEND_API_KEY)
+#   TRCN_SUBMIT_URL / TRCN_SUBMIT_KEY  only if TRCN gives you an API for submitting completions
