@@ -28,6 +28,313 @@ The audit measures the teacher's own maths knowledge and their knowledge of how 
 | A7 Statistics and probability | 28–30 | — |
 | A8 Teaching maths for mastery | — | 31–36 |
 
+## Start here: the basics, step by step
+
+This part assumes you have never taken a subject knowledge audit before. Each guide explains **what** the task is, **why** it matters, **how** to do it step by step, and shows a **finished example**. You can do every task on paper; the Word and Excel guides show the computer version, with an animation you can play and a template you can download. Read guides A and B before you take the audit. Read guide E, the basic ideas behind each maths unit, only **after** you have submitted your audit, so that the audit shows what you really knew.
+
+### A. Understanding and taking the subject knowledge audit
+
+**What it is.** A *subject knowledge audit* is a check of what **you**, the teacher, already know about maths and about teaching maths. It is like a doctor's check-up before treatment: it finds the strong areas and the weak areas, so that your study time goes where you need it most. It is **not** an examination. Nobody passes or fails it, and it is not shared with your school.
+
+**Words to know**
+
+| Word | Plain meaning | Example in this course |
+| --- | --- | --- |
+| Audit | A careful check to find out what is there and what is missing | The 75-minute maths paper you take in week 1 |
+| Strand | The subject you are studying on the course | Strand A is Mathematics |
+| Unit | One topic area of the strand | A3 is Fractions, decimals and percentages |
+| Paper P / Paper S | The version of the audit for your pathway | A Primary 4 teacher takes Paper P; a JSS2 teacher takes Paper S |
+| Part 1 / Part 2 | Part 1 checks your own maths. Part 2 checks how you would teach it | Part 2 asks you to spot a pupil's mistake and say how you would correct it |
+| Closed book | No notes, textbooks, websites, calculator apps or help from anyone | You work alone with pen, paper and ruler |
+| "Not sure" | What you write when you do not know, instead of guessing | "Item 13: not sure" |
+| Working | The steps you wrote to reach an answer | The column method you used for a long multiplication |
+| Development plan | Your personal study plan, built from the audit results | "A3 is a priority: complete the A3 practice set by week 15" |
+| Checkpoint | A short review later in the course to see your progress | Checkpoint 1 is in week 9 |
+
+**Why it matters.** Most teachers in Nigeria teach some topics they were never fully taught themselves, often in large classes with few textbooks. A gap in the teacher's knowledge quietly becomes a gap in every pupil's knowledge, year after year. The audit finds your gaps early, so that you spend your limited study time on the units that need it, not on the ones you already know well. You take the same audit again in weeks 31–33, so the two results together show how much you have grown. That is evidence for your final evaluation and for TRCN accreditation.
+
+**How to do it: seven steps**
+
+1. **Choose your paper.** If you teach Primary 1–6, take Paper P. If you teach JSS or SS, take Paper S. A primary teacher moving to JSS can take both. Everyone also takes Part 2.
+2. **Get ready while you have power and internet.** Download or print the paper from the course platform, and make sure you know how to upload your script afterwards.
+3. **Book 75 minutes in one sitting** at a quiet time, when you will not be called away. Tell your family or colleagues you are busy.
+4. **Gather your equipment:** pen, plenty of paper and a ruler. Paper P: no calculator. Paper S: a scientific calculator, for items marked (C) only.
+5. **Work alone and closed book.** Do Part 1 first (about 55 minutes), then Part 2 (about 20 minutes). Look at the clock every 15 minutes.
+6. **Show your working and be honest.** Write every step. If you do not know an answer, write **"not sure"** and, if you can, one line about what you do not know. A lucky guess hides a gap; "not sure" points straight to it.
+7. **Label and submit.** Write your name, strand, paper and the item number beside each answer. Photograph or scan every page in order, and upload your script by the end of week 1. Your tutor marks it within 5 working days.
+
+**A finished example (Primary 5 teacher, public primary school, Oyo State)**
+
+Mrs Adeyemi sits the audit on a Saturday morning at home, while her children are at their grandmother's. Two of her answer lines look like this (the practice item is not on the audit):
+
+| Item | Working | Answer |
+| --- | --- | --- |
+| Practice: 245 × 3 | 200 × 3 = 600; 40 × 3 = 120; 5 × 3 = 15; 600 + 120 + 15 | 735 |
+| 13 | Not sure. I can multiply fractions but I have never understood why we "flip" the second fraction to divide. | Not sure |
+
+Both lines are useful to her tutor. The first shows a method she can explain. The second shows exactly what to teach her.
+
+**Setting out your answer script on paper.** The audit is a written paper, so you need no computer to take it.
+
+```howto
+app: paper
+title: Set out your audit answer script on paper
+---
+heading Maths Subject Knowledge Audit: Answer Script | At the top of the first sheet, write the title in capitals.
+line Name: ________   Strand: A (Maths)   Paper: P or S   Date: ________ | Under the title, write your name, strand, paper and today's date.
+line Start time: ________   Finish time: ________ | Write the time you start, so you can keep to 75 minutes.
+table Item ; Working ; Answer | Rule three columns: a narrow one for the item number, a wide one for working, and one for the answer.
+trow 1 ; (write every step here) ; | Write item 1 in the first row. Leave plenty of space for working.
+trow 2 ; ; | Give each item its own row, in order.
+trow 13 ; Not sure. I do not understand why the method works. ; Not sure | If you do not know, write *Not sure* and one line about what is missing. Do not guess.
+heading Part 2: Teaching knowledge | When Part 1 is finished, start a new page with this heading.
+trow 31 ; The pupil's mistake is… I would teach it by… ; | For Part 2, write two things for each item: the mistake or idea, and how you would teach it.
+para Page 1 of ___ | Number every page at the bottom, so your tutor reads them in order. Then photograph each page and upload them.
+```
+
+**Check yourself.** (1) Can you use your phone calculator on Paper P? (No. Paper P allows no calculator.) (2) You half-remember a rule but cannot explain it. What do you write? (Your working and "not sure", with a line about what you cannot explain.)
+
+### B. Rating yourself honestly
+
+**What it is.** A *self-rating* is your own judgement of how well you know each unit, made **before** you see your marks. You give each unit one of three ratings, the same ones your tutor will use.
+
+| Rating | Plain meaning | Ask yourself |
+| --- | --- | --- |
+| Secure | I know this well and could explain it to a colleague | "Could I teach this tomorrow without notes, and answer a pupil's 'why?'" |
+| Developing | I know some of it, but there are gaps or methods I cannot explain | "Can I do it, but not always explain why it works?" |
+| Priority | I do not know this well enough to teach it | "Would I avoid teaching this topic if I could?" |
+
+**Why it matters.** Comparing your self-rating with your actual result is often the most useful part of your first tutorial. If you rated a unit *secure* but scored *priority*, there is a gap you did not know about, which means your pupils may have it too. If you rated a unit *priority* but scored *secure*, you know more than you think, and can teach it with more confidence. Honest ratings are worth far more than flattering ones: nobody sees them except you and your tutor.
+
+**How to do it: five steps**
+
+1. **Do it straight after the audit**, before you see any marks (Session 1, task A3).
+2. **Take one unit at a time** (A1 to A8). Look back at the items for that unit in the unit coverage table.
+3. **Ask the three questions** in the table above and choose one rating.
+4. **Write one reason** for each rating, e.g. "I teach this every term" or "I always skip this chapter".
+5. **Keep the sheet.** Bring it to your first tutorial and copy the ratings into your score sheet (guide C).
+
+**A finished example (Primary 5 teacher, Oyo State)**
+
+| Unit | My self-rating | My reason |
+| --- | --- | --- |
+| A1 Number and place value | Secure | I teach place value every term and use bundles of sticks |
+| A2 Calculation and fluency | Secure | I am quick with the four operations |
+| A3 Fractions, decimals, percentages | Developing | I can do the calculations but cannot always say why |
+| A4 Ratio and proportion | Developing | I can share in a ratio but find proportion word problems hard |
+| A5 Algebra | Priority | I was never confident with letters in maths |
+| A6 Geometry and measures | Secure | I teach shapes and measures with real objects |
+| A7 Statistics and probability | Developing | Averages are fine; probability is weak |
+| A8 Teaching for mastery | Developing | I use counters, but I do not know the "mastery" approach |
+
+```howto
+app: paper
+title: Make a self-rating sheet on paper
+---
+heading My Self-Rating: SKE Maths | At the top of a clean page, write the title.
+line Name: ________   Date: ________   Before I saw my marks: Yes | Write your name and the date, and confirm you have not seen your marks.
+table Unit ; Secure, Developing or Priority? ; My reason | Rule three columns and write these headings.
+trow A1 Number and place value ; Secure ; I teach place value every term | Write one row per unit, starting with A1. Choose one rating and give a short reason.
+trow A2 Calculation and fluency ; ; | Do A2 next, then carry on down to A8.
+trow A5 Algebra ; Priority ; I was never confident with letters in maths | Be honest: a *priority* rating gets you the most help.
+trow A8 Teaching for mastery ; ; | Finish with A8, the teaching-knowledge unit.
+para Bring this sheet to my first tutorial. | At the bottom, write this reminder to yourself.
+```
+
+**Check yourself.** Why rate yourself before you see your marks? (So you can compare what you thought with what you actually know; the difference shows hidden gaps and hidden strengths.)
+
+### C. Recording your audit scores in Excel
+
+**What it is.** A *score sheet* is a small table that shows, for each unit, the marks available, the marks you got, your percentage and your rating. It turns a marked script into a clear picture of your strengths and gaps.
+
+**Words to know**
+
+| Word | Plain meaning | Example |
+| --- | --- | --- |
+| Marks available | The most you could score on that unit | A3 has 6 marks on Paper P |
+| Percentage (%) | Your marks out of 100 | 3 out of 6 = 50% |
+| Formula | An instruction that makes Excel calculate for you. It always starts with = | `=ROUND(C2/B2*100,0)` works out the percentage |
+| Cell | One box in the spreadsheet, named by column letter and row number | **C2** is column C, row 2 |
+
+**Why it matters.** Your tutor gives you a marked script and unit ratings. Putting the numbers in one sheet lets you see at a glance which units need the most time, and lets you compare your self-ratings with your results. When you take the audit again in weeks 31–33, you add the new marks beside the old ones and see your progress.
+
+**How the rating is worked out**
+
+| Rating | Unit score |
+| --- | --- |
+| Secure | 80% or more |
+| Developing | 50–79% |
+| Priority | Below 50%, or any "not sure" on a core item |
+
+Your tutor also reads your working: a right answer reached by a method you cannot explain can count as developing. So **your tutor's rating is the one that counts**. If your sheet shows a different rating, ask about it in your tutorial.
+
+**How to do it: six steps**
+
+1. **Count your marks for each unit.** Use the unit coverage table: items 1–4 are A1, items 5–9 are A2, and so on. Part 2 (items 31–36) is A8.
+2. **Write down the marks available** for each unit from the "Marks available per unit" table in the scoring guide. Paper P and Paper S differ for A2 and A6.
+3. **Count your "not sure" answers** in each unit.
+4. **Enter everything in Excel** (or on paper), with the formulas in the animation.
+5. **Add your self-ratings** from guide B.
+6. **Compare.** Circle every unit where your self-rating and your rating are different. Talk about these in your tutorial.
+
+**A finished example (Primary 5 teacher, Oyo State, Paper P)**
+
+| Unit | Marks available | My marks | Not sure | Score % | Rating | My self-rating | Same or different? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 Number and place value | 4 | 4 | 0 | 100 | Secure | Secure | Same |
+| A2 Calculation and fluency | 6 | 4 | 0 | 67 | Developing | Secure | Different |
+| A3 Fractions, decimals, percentages | 6 | 2 | 2 | 33 | Priority | Developing | Different |
+| A4 Ratio and proportion | 3 | 2 | 0 | 67 | Developing | Developing | Same |
+| A5 Algebra | 6 | 3 | 0 | 50 | Developing | Priority | Different |
+| A6 Geometry and measures | 5 | 4 | 0 | 80 | Secure | Secure | Same |
+| A7 Statistics and probability | 3 | 2 | 0 | 67 | Developing | Developing | Same |
+| A8 Teaching for mastery | 12 | 5 | 1 | 42 | Priority | Developing | Different |
+| **Total** | **45** | **26** | **3** | **58** | | | |
+
+**Recording it on paper.** Rule the same eight columns in a notebook. Work out each percentage as *my marks ÷ marks available × 100*.
+
+**Recording it in Excel.** Excel does the percentages and ratings for you. Play the animation, then download the template. It is set up for Paper P; if you took Paper S, change **B3** to 5 and **B7** to 6.
+
+```howto
+app: excel
+title: Build an audit score sheet in Excel
+file: ske-audit-maths-score-sheet
+---
+open | Open **Excel** and click **Blank workbook**. Each box is a *cell*, named by its column letter and row number, like **A1**.
+row A1 Unit ; Marks available ; My marks ; Not sure ; Score % ; Rating ; My self-rating ; Same or different? | Click **A1** and type the eight headings across row 1, pressing **Tab** after each one.
+bold A1:H1 | Select **A1 to H1** (click A1, hold **Shift**, click H1) and press **Ctrl+B** to make the headings bold.
+fill A1:H1 #FDE68A | With the headings still selected, click **Home → Fill Colour** (the paint bucket) and choose light yellow.
+width A:A 34 | Make column **A** wide enough for the unit names: drag the right edge of the **A** column letter to the right.
+width B:H 14 | Select columns **B to H** and drag one edge to make them a little wider.
+row A2 A1 Number and place value ; 4 ; 4 ; 0 ; =ROUND(C2/B2*100,0) ; =IF(E2>=80,"Secure",IF(E2>=50,"Developing","Priority")) ; Secure ; =IF(G2=F2,"Same","Different") | Type the first unit in row 2. In **E2**, the formula divides your marks by the marks available and multiplies by 100. In **F2**, the formula gives *Secure* for 80 or more, *Developing* for 50 to 79, and *Priority* below 50. **H2** checks whether your self-rating matches.
+row A3 A2 Calculation and fluency ; 6 ; 4 ; 0 ; =ROUND(C3/B3*100,0) ; =IF(E3>=80,"Secure",IF(E3>=50,"Developing","Priority")) ; Secure ; =IF(G3=F3,"Same","Different") | Row 3 is A2. Quick way: select **E2:F2** and **H2**, copy with **Ctrl+C**, and paste into row 3 with **Ctrl+V**. Excel changes the row numbers for you.
+row A4 A3 Fractions, decimals, percentages ; 6 ; 2 ; 2 ; =ROUND(C4/B4*100,0) ; =IF(E4>=80,"Secure",IF(E4>=50,"Developing","Priority")) ; Developing ; =IF(G4=F4,"Same","Different") | Row 4 is A3. Type the unit, the marks available, your marks and your "not sure" count; paste the formulas.
+row A5 A4 Ratio and proportion ; 3 ; 2 ; 0 ; =ROUND(C5/B5*100,0) ; =IF(E5>=80,"Secure",IF(E5>=50,"Developing","Priority")) ; Developing ; =IF(G5=F5,"Same","Different") | Row 5 is A4.
+row A6 A5 Algebra ; 6 ; 3 ; 0 ; =ROUND(C6/B6*100,0) ; =IF(E6>=80,"Secure",IF(E6>=50,"Developing","Priority")) ; Priority ; =IF(G6=F6,"Same","Different") | Row 6 is A5. Here the self-rating (*Priority*) and the score (*Developing*) are different, so **H6** shows *Different*.
+row A7 A6 Geometry and measures ; 5 ; 4 ; 0 ; =ROUND(C7/B7*100,0) ; =IF(E7>=80,"Secure",IF(E7>=50,"Developing","Priority")) ; Secure ; =IF(G7=F7,"Same","Different") | Row 7 is A6. (Paper S: marks available is 6.)
+row A8 A7 Statistics and probability ; 3 ; 2 ; 0 ; =ROUND(C8/B8*100,0) ; =IF(E8>=80,"Secure",IF(E8>=50,"Developing","Priority")) ; Developing ; =IF(G8=F8,"Same","Different") | Row 8 is A7.
+row A9 A8 Teaching for mastery (Part 2) ; 12 ; 5 ; 1 ; =ROUND(C9/B9*100,0) ; =IF(E9>=80,"Secure",IF(E9>=50,"Developing","Priority")) ; Developing ; =IF(G9=F9,"Same","Different") | Row 9 is A8, your Part 2 marks out of 12.
+row A10 Total ; =SUM(B2:B9) ; =SUM(C2:C9) ; =SUM(D2:D9) ; =ROUND(C10/B10*100,0) | In row 10, **=SUM(B2:B9)** adds up the column. The totals should be 45 marks available on either paper.
+dropdown G2:G9 Secure,Developing,Priority | So you always use the same three words, select **G2 to G9**, click **Data → Data Validation**, choose **Allow: List**, type *Secure,Developing,Priority* in **Source**, and click **OK**.
+border A1:H10 | Select **A1 to H10** and click **Home → Borders → All Borders**, so it prints clearly.
+save | **File → Save As**, name it *Maths audit score sheet*, and save it where you can find it. Keep it private: it is your own record.
+```
+
+**Check yourself.** (1) You scored 4 out of 6 on A3. What is your percentage and rating? (67%, developing.) (2) Your sheet says *developing* but your tutor says *priority*. Which counts? (Your tutor's rating; ask why in your tutorial.)
+
+### D. Turning your gaps into a development plan in Word
+
+**What it is.** A *development plan* is your personal study plan for the course. For each unit it records your rating, the items you got wrong or marked "not sure" (your *gaps*), the *actions* you agreed with your tutor, and *when* you will check your progress. You fill it in with your tutor in your first tutorial (Session 1, Part B), type it up, add one target of your own, and upload it by the end of week 2.
+
+**Words to know**
+
+| Word | Plain meaning | Example |
+| --- | --- | --- |
+| Gap | Something you do not yet know or cannot explain | Items 13 and 14 marked "not sure" |
+| Action | A specific thing you will do to close the gap | "Complete the A3 practice set" |
+| Checkable | Someone could see clearly whether it was done | "Explain 3 conversions using a bar model at Checkpoint 2" |
+| Review point | When you and your tutor check progress | Checkpoint 2 (week 18) |
+| Sign off | Your tutor agrees and approves the plan | Your tutor signs it by the end of week 2 |
+
+**Why it matters.** Scores alone do not change anything; actions do. A plan turns "I am weak at fractions" into small steps you can actually take in a busy term. It also keeps you and your tutor working towards the same goals, and you look at it again at every checkpoint.
+
+**What a good action looks like**
+
+| Weak action | Strong action (specific and checkable) |
+| --- | --- |
+| Revise fractions | Complete the A3 practice set and explain 3 fraction–decimal–percentage conversions using a bar model at Checkpoint 2 |
+| Get better at algebra | Redo items 18 and 21 with my tutor, then teach my Primary 5 class one lesson on the equals sign as a balance by week 16 |
+| Learn mastery | Watch the A8 worked example, then plan one lesson using concrete, pictorial and abstract stages for Planning Assignment 1 |
+
+**How to do it: six steps**
+
+1. **Start with priority units**, then developing units. Secure units need only a light review.
+2. **List the gaps** as item numbers, and mark any "not sure" items.
+3. **Write one or two actions** per unit. Each must say what you will do and how someone could check it.
+4. **Link to your timetable.** Where you can, tie the action to a topic you teach this year (your tutor tags each unit to its NERDC scheme-of-work topic).
+5. **Copy the review point** for each unit from the plan in the scoring guide (Checkpoint 1, 2, 3 or 4).
+6. **Add one personal target**, sign, upload, and keep a copy. Look at it before every checkpoint.
+
+**A finished example (Primary 5 teacher, Oyo State)**
+
+| Unit | Rating | Gaps found (item numbers) | Actions agreed | Review at |
+| --- | --- | --- | --- | --- |
+| A1 | Secure | None | Light review. Focus on explaining place value with bundles of sticks | Checkpoint 1 (week 9) |
+| A2 | Developing | 7, 9 | Complete the A2 practice set. Explain the order of operations to my tutor with two examples of my own | Checkpoint 1 (week 9) |
+| A3 | Priority | 10, 13, 14 (13 and 14 not sure) | Full unit study. Complete the A3 practice set and explain 3 conversions using a bar model at Checkpoint 2. 15-minute tutor check-in before the quiz | Checkpoint 2 (week 18) |
+| A4 | Developing | 17 | Complete the A4 practice set, using ratio tables | Checkpoint 2 (week 18) |
+| A5 | Developing | 18, 21 | Complete the A5 practice set. Teach one lesson on the equals sign as a balance | Checkpoint 2 (week 18) |
+| A6 | Secure | 27 | Light review of shape definitions | Checkpoint 3 (week 27) |
+| A7 | Developing | 30 | Complete the A7 practice set. Make one correct bar chart with my class | Checkpoint 3 (week 27) |
+| A8 | Priority | 31, 32, 34, 36 (36 not sure) | Full unit study. Plan every lesson this term with concrete, pictorial and abstract stages. 15-minute tutor check-in | Checkpoint 4 (week 33) |
+
+**Personal target:** "By the end of second term, I will teach fractions to my Primary 5 class using paper strips and bar models, not only rules."
+
+**Recording it.** A plan is something people read and sign, so **Word** fits best. On paper, rule the same five columns across a landscape page.
+
+```howto
+app: word
+title: Write your audit development plan in Word
+file: ske-audit-maths-development-plan
+---
+open | Open **Word** and click **Blank document**.
+landscape | The table is wide, so turn the page sideways: **Layout → Orientation → Landscape**.
+heading SKE Mathematics: My Development Plan | Type the title, select it and click **Home → Heading 1**.
+line Name: ________   Pathway: Primary (Paper P)   Classes I teach: Primary 5   Tutor: ________ | Press **Enter** and type your details on one line.
+table Unit ; Rating ; Gaps found (item numbers) ; Actions agreed ; Review at | Click **Insert → Table**, choose **5 columns**, and type these headings in the first row.
+trow A1 Number and place value ; Secure ; None ; Light review. Explain place value with bundles of sticks. ; Checkpoint 1 (week 9) | Press **Tab** in the last cell to add a row. Fill in A1.
+trow A2 Calculation and fluency ; Developing ; 7, 9 ; Complete the A2 practice set. Explain the order of operations with two examples of my own. ; Checkpoint 1 (week 9) | Add A2. Every action says what you will do and how it can be checked.
+trow A3 Fractions, decimals, percentages ; Priority ; 10, 13, 14 (13 and 14 not sure) ; Full unit study. Complete the A3 practice set and explain 3 conversions using a bar model at Checkpoint 2. Tutor check-in before the quiz. ; Checkpoint 2 (week 18) | Add A3. Priority units get the most detailed actions.
+trow A4 Ratio and proportion ; Developing ; 17 ; Complete the A4 practice set, using ratio tables. ; Checkpoint 2 (week 18) | Add A4.
+trow A5 Algebra ; Developing ; 18, 21 ; Complete the A5 practice set. Teach one lesson on the equals sign as a balance. ; Checkpoint 2 (week 18) | Add A5.
+trow A6 Geometry and measures ; Secure ; 27 ; Light review of shape definitions. ; Checkpoint 3 (week 27) | Add A6.
+trow A7 Statistics and probability ; Developing ; 30 ; Complete the A7 practice set. Make one correct bar chart with my class. ; Checkpoint 3 (week 27) | Add A7.
+trow A8 Teaching for mastery ; Priority ; 31, 32, 34, 36 (36 not sure) ; Full unit study. Plan lessons with concrete, pictorial and abstract stages. Tutor check-in. ; Checkpoint 4 (week 33) | Add A8, the teaching-knowledge unit.
+para Personal target: By the end of second term, I will teach fractions using paper strips and bar models, not only rules. | Under the table, type one target of your own.
+line Teacher signature: ________   Date: ________   Tutor sign-off: ________   Date: ________ | Add signature lines for you and your tutor.
+save | **File → Save As**, name it *Maths development plan*, then upload it to the course platform by the end of week 2.
+```
+
+**Check yourself.** Is "study algebra harder" a good action? (No. It is not specific or checkable. Better: "Complete the A5 practice set and teach one lesson on the equals sign as a balance by week 16.")
+
+### E. The basic ideas behind each maths unit
+
+**What it is.** Each unit of Strand A rests on one or two big ideas. If you understand these, the rest of the unit makes sense. Read this table to know what each unit is about. Your study in later sessions goes much deeper.
+
+| Unit | The big idea in plain words | A simple Nigerian example |
+| --- | --- | --- |
+| A1 Number and place value | The value of a digit depends on its place. Each place is worth ten times the place to its right | ₦3,250 is three ₦1,000 notes, two ₦100 notes, five ₦10 notes and no ones. Secondary: very large or small numbers are written in standard form, e.g. 200,000,000 = 2 × 10⁸ |
+| A2 Calculation and fluency | Add, subtract, multiply and divide quickly and accurately, and know why each written method works. Multiply and divide before you add and subtract | 3 tubers of yam at ₦1,500 and one ₦500 bag of pepper: multiply first, 3 × 1,500 = 4,500, then add 500 to get ₦5,000. Adding first, 3 × 2,000 = ₦6,000, is wrong |
+| A3 Fractions, decimals, percentages | A fraction is equal parts of one whole. The bottom number (denominator) says how many equal parts; the top number (numerator) says how many you have. Decimals and percentages are other ways to write the same amount | Share one loaf of agege bread equally among 4 children: each gets 1/4. Half of ₦1,000 is 1/2 = 0.5 = 50% = ₦500 |
+| A4 Ratio and proportion | A ratio compares two amounts. In proportion, both amounts grow or shrink by the same multiplier | For every 1 cup of rice, use 2 cups of water: ratio 1 : 2. If 1 pen costs ₦200, then 5 pens cost 5 × ₦200 = ₦1,000 |
+| A5 Algebra | A letter stands for a number we do not know yet, or one that can change. The equals sign means "is the same as", like a balance | A keke driver charges ₦100 for each stop: fare = 100 × s, where s is the number of stops. If n + 4 = 10, then n = 6 |
+| A6 Geometry and measures | Shapes have properties (sides, angles). Perimeter is the distance round a shape; area is the space inside it, counted in squares | A classroom floor 9 m by 7 m has perimeter 9 + 7 + 9 + 7 = 32 m and area 9 × 7 = 63 m². A right angle is 90°, like the corner of an exercise book |
+| A7 Statistics and probability | Statistics collects and summarises data, e.g. with averages and charts. Probability says how likely something is, from 0 (impossible) to 1 (certain) | A pupil scores 6, 8 and 10 in three tests: the mean is (6 + 8 + 10) ÷ 3 = 8. A fair coin lands heads with probability 1/2 |
+| A8 Teaching for mastery | Pupils learn best by moving from real objects (concrete), to drawings (pictorial), to numbers and symbols (abstract), in small steps. A *misconception* is a wrong idea that seems sensible to the pupil | Concrete: bottle tops in groups. Pictorial: dots or a bar model. Abstract: 2 × 5 = 10. Misconception: "multiplying always makes a number bigger", but half of 6 is 6 × 1/2 = 3 |
+
+**Why it matters.** Pupils ask "why?". A teacher who knows only the rule can say "because that is the method"; a teacher who knows the big idea can show it with bread, money or bottle tops. That is what this course builds.
+
+**How to use this table: four steps**
+
+1. **Read one row at a time.** Say the big idea aloud in your own words.
+2. **Make your own example** from your town or market, different from the one given.
+3. **Mark each row** ✓ (I can explain it), ? (I half understand) or ✗ (new to me).
+4. **Compare with your audit results.** A ? or ✗ on a unit rated priority tells you where to start studying.
+
+```howto
+app: paper
+title: Make a key-ideas sheet for your maths units
+---
+heading My Maths Key Ideas | At the top of a page in your notebook, write the title.
+table Unit ; The big idea in my own words ; My own Nigerian example ; ✓ ? or ✗ | Rule four columns and write these headings.
+trow A1 Place value ; Each place is worth ten times the place to its right ; ₦5,420 = five ₦1,000, four ₦100, two ₦10 ; ✓ | Write A1 in your own words, with your own example, and a mark.
+trow A3 Fractions ; Equal parts of one whole ; One orange cut into 8 equal pieces: I eat 3, that is 3/8 ; ? | Write one row for each unit. Be honest with the mark.
+trow A5 Algebra ; A letter stands for a number we do not know yet ; ; ✗ | Leave a cell empty if you cannot fill it yet. Come back to it after you study the unit.
+para Units marked ? or ✗ go first in my study. | At the bottom, write this reminder. Keep the sheet in your course folder.
+```
+
+**Check yourself.** (1) In 4/5, what does the 5 tell you? (The whole is split into 5 equal parts.) (2) What are the three stages of the concrete–pictorial–abstract approach, in order? (Real objects, then drawings, then numbers and symbols.)
+
 ## Paper P: Primary teachers (Part 1)
 
 No calculator. 1 mark per item unless shown; 33 marks in total.
