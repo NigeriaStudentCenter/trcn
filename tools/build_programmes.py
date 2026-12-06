@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 """Build content/programmes.json: the TRCN MCPD programme catalogue.
 
+TRCN formula (Professional Standards for Nigerian Teachers, s.7.4): "The credit units are defined as the
+number of hours spent on qualitative training", e.g. a 4-day workshop x 7 hours = 28 credit units.
+So 1 credit unit = 1 hour of training. Training hours for each module are worked out from its content:
+  study time   = words of learning content / STUDY_WPM
+  video time   = stated video minutes x 2 (watching + pause-point discussion)
+  check time   = QUIZ_MIN per knowledge-check question
+  activities   = stated times of the activities required at the learner's stage (stages are cumulative)
+
+
 Each programme is a unit TRCN approves and credits: one per domain for the Teaching and
 Leadership courses, and one per strand for SKE. Contact hours are estimated from the content:
   standards modules: 1.5 h of learning content + the Beginner-stage activity times
@@ -13,7 +22,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-READING_HOURS = 1.5
+STUDY_WPM = 100      # careful study pace with note-taking and worked examples
+QUIZ_MIN = 3         # minutes per knowledge-check question
+STAGES = ["Beginner", "Proficient", "Mentor", "Distinguished"]
 
 
 def hours(t):
@@ -25,9 +36,28 @@ def hours(t):
     return v / 60 if m.group(2) == "min" else v
 
 
+def words(x):
+    return len(re.findall(r"[A-Za-z\u00C0-\u024F']+", json.dumps(x, ensure_ascii=False)))
+
+
 def module_hours(m):
-    acts = [a for a in m.get("activities", []) if a.get("stage") == "Beginner"]
-    return READING_HOURS + sum(hours(a.get("time")) for a in acts)
+    """Training hours for one module, per stage, split into components."""
+    study = words(m.get("sections", {})) / STUDY_WPM / 60
+    vm = re.search(r"(\d+)\s*minutes", (m.get("video") or {}).get("production", ""))
+    video = (int(vm.group(1)) * 2 / 60) if vm else 0
+    check = len(m.get("quiz", [])) * QUIZ_MIN / 60
+    out = {}
+    for i, st in enumerate(STAGES):
+        acts = sum(hours(a.get("time")) for a in m.get("activities", []) if a.get("stage") in STAGES[:i + 1])
+        out[st] = {"study": study, "video": video, "check": check, "activities": acts}
+    return out
+
+
+def add(total, part):
+    for st in STAGES:
+        for k, v in part[st].items():
+            total.setdefault(st, {}).setdefault(k, 0)
+            total[st][k] += v
 
 
 REQS = {}  # module id -> what "done" means, mirrored from assets/js/store.js status()
@@ -40,13 +70,17 @@ def standards(path, course, prefix, label):
     out = []
     for dom in d["domains"]:
         ids = [m["id"] for m in dom["modules"] if m["id"] in d["modules"]]
-        h = sum(module_hours(d["modules"][i]) for i in ids)
+        tot = {}
+        for i in ids:
+            add(tot, module_hours(d["modules"][i]))
+        by_stage = {st: {**{k: round(v, 1) for k, v in tot[st].items()}, "total": int(sum(tot[st].values()))} for st in STAGES}
         out.append({
             "id": f"{prefix}-D{dom['n']}",
             "course": course,
             "title": f"{label} Domain {dom['n']}: {dom['name']}",
             "modules": ids,
-            "contactHours": round(h),
+            "contactHours": by_stage["Beginner"]["total"],
+            "hoursByStage": by_stage,
             "category": "SHORT_TERM",
             "deliveryMode": "SELF_PACED",
             "needsSignoff": False,
@@ -63,7 +97,8 @@ def ske():
         "course": "ske",
         "title": f"Subject Knowledge Enhancement: {name}",
         "modules": parts,
-        "contactHours": 220,
+        "contactHours": 220,   # SKE framework: 11 sessions x about 20 study hours
+        "hoursByStage": None,
         "category": "MEDIUM_TERM",
         "deliveryMode": "SELF_PACED",
         "needsSignoff": True,
@@ -74,10 +109,22 @@ def main():
     progs = (standards("modules.json", "teaching", "T", "Teaching Standards")
              + standards("leadership.json", "leadership", "L", "School Leadership Standards")
              + ske())
-    out = {"edition": "2026", "programmes": progs, "requirements": REQS}
+    out = {"edition": "2026", "programmes": progs, "requirements": REQS,
+           "formula": {"source": "TRCN, Professional Standards for Nigerian Teachers, section 7.4",
+                       "rule": "1 credit unit = 1 hour of qualitative training (e.g. 4 days x 7 hours = 28 credit units)",
+                       "studyWordsPerMinute": STUDY_WPM, "quizMinutesPerQuestion": QUIZ_MIN, "videoFactor": 2},
+           "mcpdRequirement": {"source": "TRCN, Professional Standards for Nigerian Teachers, Table 1", "periodYears": 3, "minimum": 130,
+                               "categories": [
+                                   {"id": "TRCN_WORKSHOPS", "name": "TRCN capacity building: Workshops & Roundtables", "Primary": 50, "Secondary": 50, "Tertiary": 30},
+                                   {"id": "ANNUAL_CONFERENCE", "name": "Annual Conference of Registered Teachers", "Primary": 30, "Secondary": 30, "Tertiary": 50},
+                                   {"id": "STAKEHOLDER", "name": "Approved Stakeholders' Seminars & Workshops", "Primary": 50, "Secondary": 50, "Tertiary": 50}]}}
     (ROOT / "content" / "programmes.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     for p in progs:
-        print(f"{p['id']:<8} {len(p['modules']):>3} parts {p['contactHours']:>4} h  {p['title']}")
+        hs = p.get("hoursByStage")
+        stages = " / ".join(str(hs[st]["total"]) for st in STAGES) if hs else "220"
+        print(f"{p['id']:<8} {len(p['modules']):>3} parts  credits B/P/M/D: {stages:<20} {p['title'][:50]}")
+        if hs:
+            b = hs["Beginner"]; print(f"          Beginner: study {b['study']} h, video {b['video']} h, checks {b['check']} h, activities {b['activities']} h")
 
 
 if __name__ == "__main__":

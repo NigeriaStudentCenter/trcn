@@ -26,7 +26,37 @@
     "1.18",
     "1.19"
    ],
-   "contactHours": 78,
+   "contactHours": 77,
+   "hoursByStage": {
+    "Beginner": {
+     "study": 19.4,
+     "video": 3.2,
+     "check": 5.5,
+     "activities": 49.0,
+     "total": 77
+    },
+    "Proficient": {
+     "study": 19.4,
+     "video": 3.2,
+     "check": 5.5,
+     "activities": 98.2,
+     "total": 126
+    },
+    "Mentor": {
+     "study": 19.4,
+     "video": 3.2,
+     "check": 5.5,
+     "activities": 163.8,
+     "total": 191
+    },
+    "Distinguished": {
+     "study": 19.4,
+     "video": 3.2,
+     "check": 5.5,
+     "activities": 272.8,
+     "total": 300
+    }
+   },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": false
@@ -57,7 +87,37 @@
     "2.19",
     "2.20"
    ],
-   "contactHours": 68,
+   "contactHours": 61,
+   "hoursByStage": {
+    "Beginner": {
+     "study": 15.7,
+     "video": 2.7,
+     "check": 5.0,
+     "activities": 37.8,
+     "total": 61
+    },
+    "Proficient": {
+     "study": 15.7,
+     "video": 2.7,
+     "check": 5.0,
+     "activities": 78.8,
+     "total": 102
+    },
+    "Mentor": {
+     "study": 15.7,
+     "video": 2.7,
+     "check": 5.0,
+     "activities": 135.2,
+     "total": 158
+    },
+    "Distinguished": {
+     "study": 15.7,
+     "video": 2.7,
+     "check": 5.0,
+     "activities": 235.2,
+     "total": 258
+    }
+   },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": false
@@ -86,7 +146,37 @@
     "3.17",
     "3.18"
    ],
-   "contactHours": 47,
+   "contactHours": 40,
+   "hoursByStage": {
+    "Beginner": {
+     "study": 13.9,
+     "video": 2.3,
+     "check": 4.5,
+     "activities": 19.8,
+     "total": 40
+    },
+    "Proficient": {
+     "study": 13.9,
+     "video": 2.3,
+     "check": 4.5,
+     "activities": 47.8,
+     "total": 68
+    },
+    "Mentor": {
+     "study": 13.9,
+     "video": 2.3,
+     "check": 4.5,
+     "activities": 94.8,
+     "total": 115
+    },
+    "Distinguished": {
+     "study": 13.9,
+     "video": 2.3,
+     "check": 4.5,
+     "activities": 178.8,
+     "total": 199
+    }
+   },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": false
@@ -112,7 +202,37 @@
     "4.14",
     "4.15"
    ],
-   "contactHours": 37,
+   "contactHours": 29,
+   "hoursByStage": {
+    "Beginner": {
+     "study": 9.7,
+     "video": 1.6,
+     "check": 3.8,
+     "activities": 14.4,
+     "total": 29
+    },
+    "Proficient": {
+     "study": 9.7,
+     "video": 1.6,
+     "check": 3.8,
+     "activities": 40.4,
+     "total": 55
+    },
+    "Mentor": {
+     "study": 9.7,
+     "video": 1.6,
+     "check": 3.8,
+     "activities": 96.4,
+     "total": 111
+    },
+    "Distinguished": {
+     "study": 9.7,
+     "video": 1.6,
+     "check": 3.8,
+     "activities": 172.4,
+     "total": 187
+    }
+   },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": false
@@ -131,7 +251,37 @@
     "L1.7",
     "L1.8"
    ],
-   "contactHours": 34,
+   "contactHours": 35,
+   "hoursByStage": {
+    "Beginner": {
+     "study": 8.8,
+     "video": 1.7,
+     "check": 2.4,
+     "activities": 22.5,
+     "total": 35
+    },
+    "Proficient": {
+     "study": 8.8,
+     "video": 1.7,
+     "check": 2.4,
+     "activities": 51.5,
+     "total": 64
+    },
+    "Mentor": {
+     "study": 8.8,
+     "video": 1.7,
+     "check": 2.4,
+     "activities": 88.0,
+     "total": 100
+    },
+    "Distinguished": {
+     "study": 8.8,
+     "video": 1.7,
+     "check": 2.4,
+     "activities": 125.5,
+     "total": 138
+    }
+   },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": false
@@ -153,6 +303,36 @@
     "L2.10"
    ],
    "contactHours": 46,
+   "hoursByStage": {
+    "Beginner": {
+     "study": 10.1,
+     "video": 2.0,
+     "check": 3.0,
+     "activities": 31.0,
+     "total": 46
+    },
+    "Proficient": {
+     "study": 10.1,
+     "video": 2.0,
+     "check": 3.0,
+     "activities": 69.0,
+     "total": 84
+    },
+    "Mentor": {
+     "study": 10.1,
+     "video": 2.0,
+     "check": 3.0,
+     "activities": 115.5,
+     "total": 130
+    },
+    "Distinguished": {
+     "study": 10.1,
+     "video": 2.0,
+     "check": 3.0,
+     "activities": 160.0,
+     "total": 175
+    }
+   },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": false
@@ -170,6 +350,36 @@
     "L3.6"
    ],
    "contactHours": 28,
+   "hoursByStage": {
+    "Beginner": {
+     "study": 6.8,
+     "video": 1.2,
+     "check": 1.8,
+     "activities": 18.5,
+     "total": 28
+    },
+    "Proficient": {
+     "study": 6.8,
+     "video": 1.2,
+     "check": 1.8,
+     "activities": 40.5,
+     "total": 50
+    },
+    "Mentor": {
+     "study": 6.8,
+     "video": 1.2,
+     "check": 1.8,
+     "activities": 63.0,
+     "total": 72
+    },
+    "Distinguished": {
+     "study": 6.8,
+     "video": 1.2,
+     "check": 1.8,
+     "activities": 88.0,
+     "total": 97
+    }
+   },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": false
@@ -184,7 +394,37 @@
     "L4.3",
     "L4.4"
    ],
-   "contactHours": 18,
+   "contactHours": 17,
+   "hoursByStage": {
+    "Beginner": {
+     "study": 3.6,
+     "video": 0.8,
+     "check": 1.2,
+     "activities": 12.0,
+     "total": 17
+    },
+    "Proficient": {
+     "study": 3.6,
+     "video": 0.8,
+     "check": 1.2,
+     "activities": 25.5,
+     "total": 31
+    },
+    "Mentor": {
+     "study": 3.6,
+     "video": 0.8,
+     "check": 1.2,
+     "activities": 40.5,
+     "total": 46
+    },
+    "Distinguished": {
+     "study": 3.6,
+     "video": 0.8,
+     "check": 1.2,
+     "activities": 57.0,
+     "total": 62
+    }
+   },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": false
@@ -200,7 +440,37 @@
     "L5.4",
     "L5.5"
    ],
-   "contactHours": 20,
+   "contactHours": 19,
+   "hoursByStage": {
+    "Beginner": {
+     "study": 4.3,
+     "video": 0.9,
+     "check": 1.5,
+     "activities": 12.5,
+     "total": 19
+    },
+    "Proficient": {
+     "study": 4.3,
+     "video": 0.9,
+     "check": 1.5,
+     "activities": 26.5,
+     "total": 33
+    },
+    "Mentor": {
+     "study": 4.3,
+     "video": 0.9,
+     "check": 1.5,
+     "activities": 43.5,
+     "total": 50
+    },
+    "Distinguished": {
+     "study": 4.3,
+     "video": 0.9,
+     "check": 1.5,
+     "activities": 64.0,
+     "total": 70
+    }
+   },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": false
@@ -235,6 +505,7 @@
     "safeguarding-draft"
    ],
    "contactHours": 220,
+   "hoursByStage": null,
    "category": "MEDIUM_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": true
@@ -269,6 +540,7 @@
     "safeguarding-draft"
    ],
    "contactHours": 220,
+   "hoursByStage": null,
    "category": "MEDIUM_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": true
@@ -303,6 +575,7 @@
     "safeguarding-draft"
    ],
    "contactHours": 220,
+   "hoursByStage": null,
    "category": "MEDIUM_TERM",
    "deliveryMode": "SELF_PACED",
    "needsSignoff": true
@@ -3414,5 +3687,40 @@
    ],
    "quiz": 6
   }
+ },
+ "formula": {
+  "source": "TRCN, Professional Standards for Nigerian Teachers, section 7.4",
+  "rule": "1 credit unit = 1 hour of qualitative training (e.g. 4 days x 7 hours = 28 credit units)",
+  "studyWordsPerMinute": 100,
+  "quizMinutesPerQuestion": 3,
+  "videoFactor": 2
+ },
+ "mcpdRequirement": {
+  "source": "TRCN, Professional Standards for Nigerian Teachers, Table 1",
+  "periodYears": 3,
+  "minimum": 130,
+  "categories": [
+   {
+    "id": "TRCN_WORKSHOPS",
+    "name": "TRCN capacity building: Workshops & Roundtables",
+    "Primary": 50,
+    "Secondary": 50,
+    "Tertiary": 30
+   },
+   {
+    "id": "ANNUAL_CONFERENCE",
+    "name": "Annual Conference of Registered Teachers",
+    "Primary": 30,
+    "Secondary": 30,
+    "Tertiary": 50
+   },
+   {
+    "id": "STAKEHOLDER",
+    "name": "Approved Stakeholders' Seminars & Workshops",
+    "Primary": 50,
+    "Secondary": 50,
+    "Tertiary": 50
+   }
+  ]
  }
 }

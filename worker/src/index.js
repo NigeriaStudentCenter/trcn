@@ -153,13 +153,16 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS certificates (id TEXT PRIMARY KEY, user_id TEXT, programme_id TEXT, issued_at TEXT, payload TEXT, hash TEXT, revoked_at TEXT, revoke_reason TEXT, exported_at TEXT, submitted_at TEXT)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS cert_user_prog ON certificates (user_id, programme_id) WHERE revoked_at IS NULL`,
   `CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, actor TEXT, action TEXT, detail TEXT)`,
-  `CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, count INTEGER, window_start INTEGER)`
+  `CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, count INTEGER, window_start INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS mcpd_log (id TEXT PRIMARY KEY, user_id TEXT, title TEXT, category TEXT, provider TEXT, activity_date TEXT, hours REAL, evidence TEXT, created_at TEXT)`
 ];
+const MIGRATIONS = [`ALTER TABLE users ADD COLUMN level TEXT`];
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
   if (!env.DB) throw new HttpError(503, "The learner database is not connected yet (add a D1 binding named DB).");
   await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
+  for (const m of MIGRATIONS) { try { await env.DB.prepare(m).run(); } catch { /* already applied */ } }
   schemaReady = true;
 }
 
@@ -170,7 +173,7 @@ const DEFAULT_SETTINGS = {
   provider_name: "TRCN CPD (trcncpd.com)",
   provider_id: "",            // TRCN MCPD Provider Accreditation number, entered by the admin
   pass_mark: "70",            // % average across module knowledge checks
-  credit_rate: "1",           // estimated credits per contact hour (provider's own benchmark, not a TRCN rule)
+  credit_rate: "1",           // TRCN formula: credit units = hours of qualitative training (1 per hour)
   cap_SHORT_TERM: "", cap_MEDIUM_TERM: "", cap_LONG_TERM: "", cap_STAKEHOLDER: "",
   require_trcn: "true"        // learner's TRCN registration must be found before a certificate
 };
@@ -191,20 +194,26 @@ async function catalogue(env) {
   return CATALOGUE;
 }
 
+const hoursAt = (p, ps, stage) => ps?.contact_hours ?? (p.hoursByStage?.[stage]?.total ?? p.contactHours);
 function creditView(p, ps, s) {
-  const hours = ps?.contact_hours ?? p.contactHours;
+  const hours = hoursAt(p, ps, "Beginner");
   const category = ps?.category || p.category;
   const rate = Number(s.credit_rate) || 0;
   const cap = ps?.cap ?? (s[`cap_${category}`] ? Number(s[`cap_${category}`]) : null);
   let estimated = Math.floor(hours * rate);
   if (cap) estimated = Math.min(estimated, cap);
+  const calc = h => { let c = Math.floor(h * rate); return cap ? Math.min(c, cap) : c; };
+  const creditsByStage = p.hoursByStage && ps?.contact_hours == null
+    ? Object.fromEntries(STAGES.map(st => [st, calc(hoursAt(p, ps, st))])) : null;
   const status = ps?.approval_status || "DRAFT";
   const approved = status === "APPROVED" && ps?.approved_pcu != null;
   return {
-    contactHours: hours, category, deliveryMode: ps?.delivery_mode || p.deliveryMode,
+    contactHours: hours, creditsByStage, hoursBreakdown: ps?.contact_hours == null ? (p.hoursByStage || null) : null, category, deliveryMode: ps?.delivery_mode || p.deliveryMode,
     approvalStatus: status, trcnCourseCode: ps?.trcn_course_code || "",
     estimatedCredits: estimated, approvedCredits: approved ? ps.approved_pcu : null,
-    badge: approved ? `TRCN Approved: ${ps.approved_pcu} credits` : `Estimated: ${estimated} credits (pending TRCN approval)`
+    badge: approved ? `TRCN Approved: ${ps.approved_pcu} credits` : creditsByStage
+      ? `${creditsByStage.Beginner}–${creditsByStage.Distinguished} credit units by stage (pending TRCN approval)`
+      : `${estimated} credit units (pending TRCN approval)`
   };
 }
 async function programmeList(env) {
@@ -353,13 +362,14 @@ async function checkTrcn(req, env, user) {
 // ======================================================================
 async function me(env, user) {
   const trcn = await env.DB.prepare("SELECT * FROM user_trcn WHERE user_id = ?").bind(user.id).first();
-  return { user: { id: user.id, email: user.email, name: user.name || "", phone: user.phone || "", state: user.state || "", school: user.school || "", isAdmin: user.isAdmin }, trcn: trcn || null };
+  return { user: { id: user.id, email: user.email, name: user.name || "", phone: user.phone || "", state: user.state || "", school: user.school || "", level: user.level || "", isAdmin: user.isAdmin }, trcn: trcn || null };
 }
 async function updateMe(req, env, user) {
   const b = await readJson(req);
-  await env.DB.prepare("UPDATE users SET name = ?, phone = ?, state = ?, school = ? WHERE id = ?")
-    .bind(str(b.name, 120), str(b.phone, 30), str(b.state, 40), str(b.school, 160), user.id).run();
-  return me(env, { ...user, name: str(b.name, 120), phone: str(b.phone, 30), state: str(b.state, 40), school: str(b.school, 160) });
+  const level = ["Primary", "Secondary", "Tertiary"].includes(b.level) ? b.level : "";
+  await env.DB.prepare("UPDATE users SET name = ?, phone = ?, state = ?, school = ?, level = ? WHERE id = ?")
+    .bind(str(b.name, 120), str(b.phone, 30), str(b.state, 40), str(b.school, 160), level, user.id).run();
+  return me(env, { ...user, name: str(b.name, 120), phone: str(b.phone, 30), state: str(b.state, 40), school: str(b.school, 160), level });
 }
 async function deleteMe(env, user) {
   // NDPA 2023: remove personal data. Issued certificates stay verifiable as a record of the award.
@@ -367,6 +377,7 @@ async function deleteMe(env, user) {
     env.DB.prepare("DELETE FROM progress WHERE user_id = ?").bind(user.id),
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
     env.DB.prepare("DELETE FROM user_trcn WHERE user_id = ?").bind(user.id),
+    env.DB.prepare("DELETE FROM mcpd_log WHERE user_id = ?").bind(user.id),
     env.DB.prepare("UPDATE users SET email = ?, name = '', phone = '', state = '', school = '', deleted_at = ? WHERE id = ?").bind(`deleted-${user.id}`, now(), user.id)
   ]);
   await audit(env, user.id, "user.deleted", {});
@@ -444,10 +455,13 @@ async function issueCertificate(req, env, user) {
   const list = await programmeList(env);
   const pv = list.find(x => x.id === ev.programme.id);
   const s = ev.settings;
+  const isSke = ev.programme.course === "ske";
+  const stageHours = isSke ? pv.contactHours : (pv.hoursBreakdown?.[ev.stage]?.total ?? pv.contactHours);
   const id = await storeCertificate(env, user.id, {
-    learnerName: user.name, trcnRegNo: ev.trcn?.reg_no || "", stage: ev.programme.course === "ske" ? "" : ev.stage,
+    learnerName: user.name, trcnRegNo: ev.trcn?.reg_no || "", stage: isSke ? "" : ev.stage,
     programmeId: ev.programme.id, programmeTitle: ev.programme.title, trcnCourseCode: pv.trcnCourseCode,
-    contactHours: pv.contactHours, credits: pv.approvedCredits, creditStatus: pv.approvedCredits != null ? "APPROVED" : "PENDING_TRCN_APPROVAL",
+    contactHours: stageHours, calculatedCredits: Math.floor(stageHours * (Number(s.credit_rate) || 1)),
+    credits: pv.approvedCredits, creditStatus: pv.approvedCredits != null ? "APPROVED" : "PENDING_TRCN_APPROVAL",
     providerName: s.provider_name, providerId: s.provider_id || ""
   });
   await audit(env, user.email, "certificate.issued", { id, programme: ev.programme.id });
@@ -488,6 +502,55 @@ async function certView(env, id) {
   const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
   const expected = (await hmac(env.CERT_SECRET || "dev-secret", c.payload)).slice(0, 32);
   return { ...payload, hash: c.hash, intact: expected === c.hash, revoked: !!c.revoked_at, revokeReason: c.revoke_reason || "", verifyUrl: `${site}/#/verify/${c.id}` };
+}
+
+// ======================================================================
+// MCPD record: credits towards TRCN's minimum in the current 3-year period
+// (TRCN Professional Standards for Nigerian Teachers, Table 1: 130 credits in 3 years)
+// ======================================================================
+const MCPD_CATS = ["TRCN_WORKSHOPS", "ANNUAL_CONFERENCE", "STAKEHOLDER"];
+async function mcpdRecord(env, user) {
+  const cat = await catalogue(env);
+  const req = cat.mcpdRequirement;
+  const level = ["Primary", "Secondary", "Tertiary"].includes(user.level) ? user.level : "Primary";
+  const since = new Date(Date.now() - (req.periodYears || 3) * 365.25 * 86400_000).toISOString();
+  const certs = (await env.DB.prepare("SELECT id, payload FROM certificates WHERE user_id = ? AND revoked_at IS NULL").bind(user.id).all()).results || [];
+  const items = [];
+  for (const c of certs) {
+    const p = JSON.parse(c.payload), when = p.completedAt || p.issuedAt;
+    if (when < since) continue;
+    const approved = p.credits != null;
+    items.push({ source: "platform", id: c.id, title: p.programmeTitle, category: "STAKEHOLDER", date: when.slice(0, 10), hours: p.contactHours,
+      credits: approved ? p.credits : (p.calculatedCredits ?? Math.floor(p.contactHours)), status: approved ? "APPROVED" : "PENDING_TRCN_APPROVAL" });
+  }
+  const logs = (await env.DB.prepare("SELECT * FROM mcpd_log WHERE user_id = ? ORDER BY activity_date DESC").bind(user.id).all()).results || [];
+  for (const l of logs) {
+    if (l.activity_date < since.slice(0, 10)) continue;
+    items.push({ source: "self", id: l.id, title: l.title, provider: l.provider, category: l.category, date: l.activity_date, hours: l.hours,
+      credits: Math.floor(l.hours), status: "SELF_RECORDED", evidence: l.evidence });
+  }
+  const categories = req.categories.map(c => {
+    const mine = items.filter(i => i.category === c.id);
+    return { id: c.id, name: c.name, required: c[level],
+      confirmed: mine.filter(i => i.status === "APPROVED").reduce((a, i) => a + i.credits, 0),
+      pending: mine.filter(i => i.status === "PENDING_TRCN_APPROVAL").reduce((a, i) => a + i.credits, 0),
+      selfRecorded: mine.filter(i => i.status === "SELF_RECORDED").reduce((a, i) => a + i.credits, 0) };
+  });
+  return { level, periodYears: req.periodYears, since: since.slice(0, 10), minimum: req.minimum, source: req.source, formula: cat.formula?.rule,
+    categories, items: items.sort((a, b) => b.date.localeCompare(a.date)) };
+}
+async function addMcpd(req, env, user) {
+  const b = await readJson(req);
+  const hours = Number(b.hours);
+  if (!str(b.title, 160)) throw new HttpError(400, "Give the activity a title.");
+  if (!MCPD_CATS.includes(b.category)) throw new HttpError(400, "Choose a category.");
+  if (!(hours > 0 && hours <= 2000)) throw new HttpError(400, "Enter the hours of training (more than 0).");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || "") || b.date > now().slice(0, 10)) throw new HttpError(400, "Enter the date of the activity (not in the future).");
+  const n = (await env.DB.prepare("SELECT COUNT(*) n FROM mcpd_log WHERE user_id = ?").bind(user.id).first()).n;
+  if (n >= 300) throw new HttpError(400, "You have reached the limit of recorded activities.");
+  await env.DB.prepare("INSERT INTO mcpd_log (id, user_id, title, category, provider, activity_date, hours, evidence, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(randomId(10), user.id, str(b.title, 160), b.category, str(b.provider, 160), b.date, Math.round(hours * 10) / 10, str(b.evidence, 300), now()).run();
+  return mcpdRecord(env, user);
 }
 
 // ======================================================================
@@ -577,11 +640,11 @@ async function adminExport(env, url, user, cors) {
   sql += " ORDER BY c.issued_at";
   const rows = (await env.DB.prepare(sql).bind(...args).all()).results || [];
   const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
-  const head = ["provider_id", "provider_name", "teacher_trcn_number", "teacher_name", "teacher_email", "programme_id", "trcn_course_code", "programme_title", "credit_status", "pcu_credits", "contact_hours", "completion_date", "certificate_id", "certificate_hash", "verify_url"];
+  const head = ["provider_id", "provider_name", "teacher_trcn_number", "teacher_name", "teacher_email", "programme_id", "trcn_course_code", "programme_title", "credit_status", "pcu_credits", "calculated_credit_units", "contact_hours", "completion_date", "certificate_id", "certificate_hash", "verify_url"];
   const lines = [head.join(",")];
   for (const r of rows) {
     const p = JSON.parse(r.payload);
-    lines.push([p.providerId, p.providerName, p.trcnRegNo, p.learnerName, r.email, p.programmeId, p.trcnCourseCode, p.programmeTitle, p.creditStatus, p.credits ?? "", p.contactHours, (p.completedAt || p.issuedAt).slice(0, 10), r.id, r.hash, `${site}/#/verify/${r.id}`].map(csvCell).join(","));
+    lines.push([p.providerId, p.providerName, p.trcnRegNo, p.learnerName, r.email, p.programmeId, p.trcnCourseCode, p.programmeTitle, p.creditStatus, p.credits ?? "", p.calculatedCredits ?? Math.floor(p.contactHours), p.contactHours, (p.completedAt || p.issuedAt).slice(0, 10), r.id, r.hash, `${site}/#/verify/${r.id}`].map(csvCell).join(","));
   }
   if (mark && rows.length) {
     const t = now();
@@ -646,6 +709,12 @@ export default {
       if (path === "/me" && M === "PUT") return ok(await updateMe(req, env, user));
       if (path === "/me" && M === "DELETE") return ok(await deleteMe(env, user));
       if (path === "/me/trcn" && M === "POST") return ok(await checkTrcn(req, env, user));
+      if (path === "/me/mcpd" && M === "GET") return ok(await mcpdRecord(env, user));
+      if (path === "/me/mcpd" && M === "POST") return ok(await addMcpd(req, env, user));
+      if ((m = path.match(/^\/me\/mcpd\/([A-Z0-9]+)$/)) && M === "DELETE") {
+        await env.DB.prepare("DELETE FROM mcpd_log WHERE id = ? AND user_id = ?").bind(m[1], user.id).run();
+        return ok(await mcpdRecord(env, user));
+      }
       if (path === "/progress" && M === "GET") return ok(await getProgress(env, user));
       if ((m = path.match(/^\/progress\/(\w+)$/)) && M === "PUT") return ok(await putProgress(req, env, user, m[1]));
       if ((m = path.match(/^\/programmes\/([\w-]+)\/status$/)) && M === "GET") {
