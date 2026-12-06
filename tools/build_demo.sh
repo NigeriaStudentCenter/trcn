@@ -8,12 +8,15 @@ python3 tools/build_templates.py >/dev/null
 cp -r index.html assets sw.js manifest.webmanifest dist-demo/
 sed -i "s/\"short_name\": \"TRCN CPD\"/\"short_name\": \"TRCN Demo\"/" dist-demo/manifest.webmanifest
 [ -f content/demo.json ] && cp content/demo.json dist-demo/content/demo.json || true
+python3 tools/build_ske.py >/dev/null
+[ -f content/ske-demo.json ] && cp content/ske-demo.json dist-demo/content/ske-demo.json || true
 [ -f content/leadership-demo.json ] && cp content/leadership-demo.json dist-demo/content/leadership-demo.json || true
 cat > dist-demo/config.js <<'CFG'
 window.TRCN_CONFIG = {
   site: "demo",
   dataUrl: "content/demo.json",
   leadershipUrl: "content/leadership-demo.json",
+  skeUrl: "content/ske-demo.json",
   fullCourseUrl: "https://trcncpd.com",
   demoUrl: "https://trcn.bsoedu.org",
   aiEndpoint: ""

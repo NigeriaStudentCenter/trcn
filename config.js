@@ -3,6 +3,7 @@ window.TRCN_CONFIG = {
   site: "full",                      // "full" (trcncpd.com) or "demo" (trcn.bsoedu.org)
   dataUrl: "content/modules.json",   // demo uses content/demo.json
   leadershipUrl: "content/leadership.json", // demo uses content/leadership-demo.json
+  skeUrl: "content/ske.json",        // demo uses content/ske-demo.json
   fullCourseUrl: "https://trcncpd.com",
   demoUrl: "https://trcn.bsoedu.org",
   // Online Tutor endpoint (Cloudflare Worker). Leave empty to run the tutor in offline demo mode.

@@ -92,3 +92,11 @@ Final reply: the modules done, the guides added (A, B, C… titles), the templat
 - Keep drafts in /tmp, never in the repo.
 - Drop-down items may now contain spaces (`dropdown E2:E30 Not yet,Met,Not met`). Word `size` now applies to everything added since the previous `size` step (paragraphs and tables).
 - Use your own scratch folder, /tmp/<your-modules>/, never shared /tmp file names.
+
+## SKE course (Subject Knowledge Enhancement) — differences
+- Files: content/raw-ske/<name>.md. Doc: c637b2de-2d23-4e79-adf1-473b1eeaaa42, tab names like "Session 3 Guide", "Maths Audit", "Checkpoint 1".
+- SKE files have no "## 3. Learning content". Insert a new section `## Start here: the basics, step by step` straight BEFORE the first `## Part A` heading (sessions) or before the first `##` heading after the overview (audits, checkpoints, other files). In the doc, find that same heading and insert BEFORE it (use the heading that precedes it, or insert-before if the tool supports it).
+- Cover every task the learner must DO in that file (classroom tasks, self-checks, audits, records, tutorials, safeguarding units), assuming they have never done it. Subject tasks must teach the subject basics too: e.g. for a fractions unit, explain what a fraction is with simple Nigerian examples (naira, sharing agege bread) before the teaching task.
+- Records: show how to keep the audit score sheet, development plan, reading/number records, lesson plans, safeguarding concern record, etc. in Excel or Word with howtos.
+- Template names: ske-s3-…, ske-audit-maths-…, ske-cp1-…, ske-safeguarding-… .
+- The safeguarding draft is under review by a qualified safeguarding professional: keep to the existing content's rules, add nothing that changes its procedures, and flag anything uncertain.
