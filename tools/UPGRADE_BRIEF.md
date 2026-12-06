@@ -83,3 +83,12 @@ Keep each howto to 8–18 steps. Use realistic example data.
 3. **Check.** Run `cd /home/claude/trcn && python3 tools/build_templates.py >/dev/null && echo ok`. It must run without errors. Then check every `file:` name you used appears in `ls assets/templates`.
 
 Final reply: the modules done, the guides added (A, B, C… titles), the template files created, and anything skipped or uncertain.
+
+## Notes from the leadership wave (apply to all later modules)
+- The template builder now saves typed numbers as numbers, so SUM/AVERAGE work. Single-cell steps (`bold A1`, `fill D2 #hex`) are fine.
+- Every howto step MUST have a `| caption`, or a stray "|" lands in the template.
+- In the doc, put formulas in backticks (`=E2*F2`), never bare `*...*`, or they become italics.
+- Teaching modules (files content/raw/d{D}-m{NN}.md, ids like 2.4) use template names prefixed `t{D}-{N}-` (e.g. t2-4-question-bank). Teaching modules have about 4 activities, so 3–4 guides is normal.
+- Keep drafts in /tmp, never in the repo.
+- Drop-down items may now contain spaces (`dropdown E2:E30 Not yet,Met,Not met`). Word `size` now applies to everything added since the previous `size` step (paragraphs and tables).
+- Use your own scratch folder, /tmp/<your-modules>/, never shared /tmp file names.

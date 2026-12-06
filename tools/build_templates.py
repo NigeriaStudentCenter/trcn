@@ -90,7 +90,8 @@ def build_excel(steps, path):
         elif op == "freeze":
             ws.freeze_panes = (parts[0] if parts else "A2").upper()
         elif op == "dropdown" and len(parts) > 1:
-            dv = DataValidation(type="list", formula1='"' + parts[1] + '"', allow_blank=True)
+            items = ",".join(x.strip() for x in arg[len(parts[0]):].split(","))
+            dv = DataValidation(type="list", formula1='"' + items + '"', allow_blank=True)
             ws.add_data_validation(dv)
             dv.add(parts[0].upper())
         elif op == "filter" and parts:
@@ -102,7 +103,9 @@ def build_word(steps, path):
     doc = Document()
     last = None
     table = None
+    since = []  # paragraphs and tables added since the last "size" step
     for op, arg in steps:
+        n_before = len(doc.paragraphs) + len(doc.tables)
         if op == "heading":
             last = doc.add_heading(arg, level=1)
         elif op == "para":
@@ -130,13 +133,22 @@ def build_word(steps, path):
                 run.font.bold = True
         elif op == "center" and last is not None:
             last.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        elif op == "size" and last is not None:
-            for run in last.runs:
-                run.font.size = Pt(float(arg.split()[0]) if arg else 14)
+        elif op == "size" and since:
+            pt = Pt(float(arg.split()[0]) if arg else 14)
+            for item in since:
+                paras = [p for row in item.rows for c in row.cells for p in c.paragraphs] if hasattr(item, "rows") else [item]
+                for para in paras:
+                    for run in para.runs:
+                        run.font.size = pt
+            since = []
         elif op == "landscape":
             sec = doc.sections[-1]
             sec.orientation = WD_ORIENT.LANDSCAPE
             sec.page_width, sec.page_height = sec.page_height, sec.page_width
+        if op in ("heading", "para", "bullet", "line") and last is not None:
+            since.append(last)
+        elif op == "table" and table is not None:
+            since.append(table)
     doc.save(path)
 
 
