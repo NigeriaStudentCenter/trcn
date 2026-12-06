@@ -59,7 +59,8 @@
    },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": false
+   "needsSignoff": false,
+   "finalAssessment": true
   },
   {
    "id": "T-D2",
@@ -120,7 +121,8 @@
    },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": false
+   "needsSignoff": false,
+   "finalAssessment": true
   },
   {
    "id": "T-D3",
@@ -179,7 +181,8 @@
    },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": false
+   "needsSignoff": false,
+   "finalAssessment": true
   },
   {
    "id": "T-D4",
@@ -235,7 +238,8 @@
    },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": false
+   "needsSignoff": false,
+   "finalAssessment": true
   },
   {
    "id": "L-D1",
@@ -284,7 +288,8 @@
    },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": false
+   "needsSignoff": false,
+   "finalAssessment": true
   },
   {
    "id": "L-D2",
@@ -335,7 +340,8 @@
    },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": false
+   "needsSignoff": false,
+   "finalAssessment": true
   },
   {
    "id": "L-D3",
@@ -382,7 +388,8 @@
    },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": false
+   "needsSignoff": false,
+   "finalAssessment": true
   },
   {
    "id": "L-D4",
@@ -427,7 +434,8 @@
    },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": false
+   "needsSignoff": false,
+   "finalAssessment": true
   },
   {
    "id": "L-D5",
@@ -473,7 +481,8 @@
    },
    "category": "SHORT_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": false
+   "needsSignoff": false,
+   "finalAssessment": true
   },
   {
    "id": "SKE-A",
@@ -508,7 +517,8 @@
    "hoursByStage": null,
    "category": "MEDIUM_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": true
+   "needsSignoff": true,
+   "finalAssessment": false
   },
   {
    "id": "SKE-B",
@@ -543,7 +553,8 @@
    "hoursByStage": null,
    "category": "MEDIUM_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": true
+   "needsSignoff": true,
+   "finalAssessment": false
   },
   {
    "id": "SKE-C",
@@ -578,7 +589,8 @@
    "hoursByStage": null,
    "category": "MEDIUM_TERM",
    "deliveryMode": "SELF_PACED",
-   "needsSignoff": true
+   "needsSignoff": true,
+   "finalAssessment": false
   }
  ],
  "requirements": {
@@ -3688,15 +3700,3487 @@
    "quiz": 6
   }
  },
+ "assessmentBanks": {
+  "T-D1": [
+   {
+    "m": "1.1",
+    "i": 0,
+    "q": "Name the three layers of subject content knowledge.",
+    "a": "Knowing what (accurate facts and procedures), knowing why (how ideas fit together), and knowing for teaching (representations, order, misconceptions)"
+   },
+   {
+    "m": "1.1",
+    "i": 1,
+    "q": "Explain to a pupil why 3 ÷ 1/2 gives an answer bigger than 3.",
+    "a": "It asks how many halves fit into 3. Each whole holds two halves, so six fit. The pieces are smaller than 1, so more of them fit"
+   },
+   {
+    "m": "1.1",
+    "i": 2,
+    "q": "What does TaRL stand for, and what are its four steps?",
+    "a": "Teaching at the Right Level: assess, group by level, teach at that level, reassess and regroup"
+   },
+   {
+    "m": "1.1",
+    "i": 3,
+    "q": "Give one example of a link between your subject and another subject.",
+    "a": "Any accurate link, e.g. ratio in Mathematics and mixtures in Basic Science"
+   },
+   {
+    "m": "1.1",
+    "i": 4,
+    "q": "A pupil writes \"four hundred and six\" as 4006. What misconception is this, and how would you fix it?",
+    "a": "Place value is not understood (writing the numbers heard, side by side); use a place-value chart or bundles to show hundreds, tens and ones, with zero holding the tens place"
+   },
+   {
+    "m": "1.1",
+    "i": 5,
+    "q": "Why does a teacher's own misconception matter so much?",
+    "a": "Pupils can inherit it, and the teacher cannot spot or correct it in their work"
+   },
+   {
+    "m": "1.1",
+    "i": 6,
+    "q": "(Mentor) List the steps in mentoring a colleague's subject knowledge.",
+    "a": "Diagnose the gap, let them reason it out with your questions, model an explanation, observe them teach it, give feedback, check again"
+   },
+   {
+    "m": "1.1",
+    "i": 7,
+    "q": "(Distinguished) Name the four levels at which a training programme should be evaluated.",
+    "a": "Reaction (did they value it), learning (did they learn it), behaviour (did their teaching change), results (did pupils learn more)"
+   },
+   {
+    "m": "1.2",
+    "i": 0,
+    "q": "What is the difference between a general and a specialised teaching strategy? Give one example of each.",
+    "a": "General works in any subject (e.g. questioning); specialised belongs to one subject (e.g. phonics in early reading)"
+   },
+   {
+    "m": "1.2",
+    "i": 1,
+    "q": "Name two ways to check the understanding of every pupil in a class of 80.",
+    "a": "e.g. slates held up; hinge question with fingers; exit tickets"
+   },
+   {
+    "m": "1.2",
+    "i": 2,
+    "q": "Give two signs that a pupil's health may be affecting learning, and one action.",
+    "a": "e.g. sleepiness, squinting; move the pupil to the front and inform the head teacher"
+   },
+   {
+    "m": "1.2",
+    "i": 3,
+    "q": "Name three features of behaviour management that empowers learners.",
+    "a": "e.g. practised routines, specific praise, real responsibilities, calm private correction"
+   },
+   {
+    "m": "1.2",
+    "i": 4,
+    "q": "Why is \"discovery with no guidance\" a weak choice for new, abstract content?",
+    "a": "Novices have limited working memory; worked examples and modelling are more effective"
+   },
+   {
+    "m": "1.2",
+    "i": 5,
+    "q": "(Mentor) List four things an off-site visit plan must include.",
+    "a": "Learning objective, risk assessment, parental consent, supervision ratio (and follow-up)"
+   },
+   {
+    "m": "1.2",
+    "i": 6,
+    "q": "(Distinguished) Name four features of high-quality project-based learning.",
+    "a": "Driving question, sustained inquiry, authenticity, public product (also voice and choice, reflection, critique and revision)"
+   },
+   {
+    "m": "1.3",
+    "i": 0,
+    "q": "When is a colourful chart not a good resource?",
+    "a": "When it doesn't show the key idea of the objective, so it decorates rather than teaches"
+   },
+   {
+    "m": "1.3",
+    "i": 1,
+    "q": "Name four criteria for selecting a resource.",
+    "a": "Any four of fit, accuracy, safety, cost, cultural relevance, accessibility, durability"
+   },
+   {
+    "m": "1.3",
+    "i": 2,
+    "q": "Suggest an improvised resource for teaching fractions.",
+    "a": "e.g. cardboard fraction strips, folded paper, cut oranges"
+   },
+   {
+    "m": "1.3",
+    "i": 3,
+    "q": "What must you check before adapting an OER?",
+    "a": "Its licence: whether adapting is allowed, and how to credit the author"
+   },
+   {
+    "m": "1.3",
+    "i": 4,
+    "q": "Why should a hands-on resource often come before a video?",
+    "a": "Pupils need to handle and manipulate ideas to understand them; videos suit review"
+   },
+   {
+    "m": "1.3",
+    "i": 5,
+    "q": "(Mentor) Name three features of a good school resource bank.",
+    "a": "Labelled by subject and topic, safe storage, a sign-out log, termly review"
+   },
+   {
+    "m": "1.4",
+    "i": 0,
+    "q": "Rewrite \"Pupils will understand the water cycle\" as a measurable objective.",
+    "a": "e.g. \"Pupils will label the four stages of the water cycle and explain evaporation\""
+   },
+   {
+    "m": "1.4",
+    "i": 1,
+    "q": "What is the difference between formative and summative assessment?",
+    "a": "Formative checks learning during teaching to adjust it; summative judges learning at the end"
+   },
+   {
+    "m": "1.4",
+    "i": 2,
+    "q": "Why might a maths test with difficult English not be valid?",
+    "a": "It may measure reading rather than maths"
+   },
+   {
+    "m": "1.4",
+    "i": 3,
+    "q": "What makes feedback useful to a pupil?",
+    "a": "It is specific, about the work, and says what to do next"
+   },
+   {
+    "m": "1.4",
+    "i": 4,
+    "q": "70% of pupils got question 4 wrong. Name two possible reasons.",
+    "a": "A misconception in the class, or a badly worded or invalid question"
+   },
+   {
+    "m": "1.4",
+    "i": 5,
+    "q": "(Mentor) List the steps of action research.",
+    "a": "Identify a problem, read research, plan a change, try it, collect evidence, reflect, share"
+   },
+   {
+    "m": "1.5",
+    "i": 0,
+    "q": "Name the three steps from national curriculum to classroom.",
+    "a": "Curriculum → scheme of work → lesson plan or note"
+   },
+   {
+    "m": "1.5",
+    "i": 1,
+    "q": "Name four parts of a NERDC curriculum topic.",
+    "a": "Any four of theme, topic, performance objectives, content, activities, materials, evaluation guide"
+   },
+   {
+    "m": "1.5",
+    "i": 2,
+    "q": "Why should a teacher check the scheme of work against the examination syllabus?",
+    "a": "To make sure every assessed topic is taught, in time, in a logical order"
+   },
+   {
+    "m": "1.5",
+    "i": 3,
+    "q": "Which national examinations are taken at the end of junior and senior secondary?",
+    "a": "BECE; WAEC and NECO SSCE"
+   },
+   {
+    "m": "1.5",
+    "i": 4,
+    "q": "Which Sustainable Development Goal is about education?",
+    "a": "SDG 4"
+   },
+   {
+    "m": "1.5",
+    "i": 5,
+    "q": "(Mentor) Name three sources of education statistics for Nigeria.",
+    "a": "e.g. Federal Ministry of Education, UBEC, NBS, UNICEF surveys, UNESCO Institute for Statistics"
+   },
+   {
+    "m": "1.5",
+    "i": 6,
+    "q": "(Distinguished) What should you check before using a statistic?",
+    "a": "The year, the population covered, and how the data was collected"
+   },
+   {
+    "m": "1.6",
+    "i": 0,
+    "q": "Why is every teacher a teacher of literacy and numeracy?",
+    "a": "Pupils must read, write and use number to learn any subject"
+   },
+   {
+    "m": "1.6",
+    "i": 1,
+    "q": "What is blending?",
+    "a": "Merging individual sounds to read a word (c-a-t → cat)"
+   },
+   {
+    "m": "1.6",
+    "i": 2,
+    "q": "Name two writing forms Proficient teachers should be able to teach.",
+    "a": "Any two of essay, application letter, feature article, composition"
+   },
+   {
+    "m": "1.6",
+    "i": 3,
+    "q": "Tomatoes cost ₦250 a heap. How much change from ₦1,000 for three heaps?",
+    "a": "₦250"
+   },
+   {
+    "m": "1.6",
+    "i": 4,
+    "q": "A price rises from ₦800 to ₦1,000. What is the percentage increase?",
+    "a": "25%"
+   },
+   {
+    "m": "1.6",
+    "i": 5,
+    "q": "What is the difference between quantitative and qualitative reasoning?",
+    "a": "Quantitative works with amounts; qualitative works with properties and categories"
+   },
+   {
+    "m": "1.6",
+    "i": 6,
+    "q": "(Distinguished) Why can a difference between two small groups mislead?",
+    "a": "Small samples vary by chance, so differences may not be real"
+   },
+   {
+    "m": "1.7",
+    "i": 0,
+    "q": "Why can chorus reading hide gaps?",
+    "a": "Pupils can follow others without reading themselves"
+   },
+   {
+    "m": "1.7",
+    "i": 1,
+    "q": "What should you record from a reading check?",
+    "a": "The highest level the pupil reads confidently"
+   },
+   {
+    "m": "1.7",
+    "i": 2,
+    "q": "Why are fixed \"slow groups\" harmful?",
+    "a": "They lower expectations and trap pupils; groups should change as pupils progress"
+   },
+   {
+    "m": "1.7",
+    "i": 3,
+    "q": "A gap persists after three weeks. Name two things to try.",
+    "a": "A different representation, smaller steps, more practice, or a check for an underlying need"
+   },
+   {
+    "m": "1.7",
+    "i": 4,
+    "q": "(Mentor) Name four features of a good intervention.",
+    "a": "Clear target, set time and duration, structured programme, entry and exit checks"
+   },
+   {
+    "m": "1.7",
+    "i": 5,
+    "q": "(Distinguished) Besides average scores, what should an evaluation look at?",
+    "a": "Which pupils moved, how far, and whether they would have moved anyway"
+   },
+   {
+    "m": "1.8",
+    "i": 0,
+    "q": "Name three ways ICT can help a teacher outside lesson time.",
+    "a": "e.g. data collection, record keeping, self-development, communication with parents"
+   },
+   {
+    "m": "1.8",
+    "i": 1,
+    "q": "Why should you never message pupils privately from your personal phone?",
+    "a": "It breaks professional boundaries and safeguarding rules; use approved, transparent platforms"
+   },
+   {
+    "m": "1.8",
+    "i": 2,
+    "q": "Give two ways to make a virtual class inclusive.",
+    "a": "Low-data audio or text, flexible timing, printed or radio alternatives"
+   },
+   {
+    "m": "1.8",
+    "i": 3,
+    "q": "Which law governs how you store pupils' personal data?",
+    "a": "The Nigeria Data Protection Act 2023"
+   },
+   {
+    "m": "1.8",
+    "i": 4,
+    "q": "(Mentor) How would you find out what ICT training colleagues need?",
+    "a": "A short needs survey or skills checklist"
+   },
+   {
+    "m": "1.8",
+    "i": 5,
+    "q": "(Distinguished) Name one way to give a school's academic work wider visibility.",
+    "a": "e.g. a virtual conference presentation, open-access publication, an international network"
+   },
+   {
+    "m": "1.9",
+    "i": 0,
+    "q": "What question should you ask before using a digital tool?",
+    "a": "What will pupils learn better because of this tool?"
+   },
+   {
+    "m": "1.9",
+    "i": 1,
+    "q": "Give two examples where technology adds real value.",
+    "a": "e.g. simulations of experiments, audio of fluent reading, instant practice with feedback"
+   },
+   {
+    "m": "1.9",
+    "i": 2,
+    "q": "Name one safe, one responsible and one ethical rule for technology use.",
+    "a": "e.g. approved platforms only; time limits; credit sources"
+   },
+   {
+    "m": "1.9",
+    "i": 3,
+    "q": "Name two signs of digital addiction in a pupil.",
+    "a": "e.g. tiredness from late-night use, anxiety without a device, falling grades"
+   },
+   {
+    "m": "1.9",
+    "i": 4,
+    "q": "How can pupils use technology in a class with only two devices?",
+    "a": "Rotation stations, pair work, or demonstration where pupils make decisions"
+   },
+   {
+    "m": "1.9",
+    "i": 5,
+    "q": "(Distinguished) Why share findings even when a digital approach didn't work?",
+    "a": "So colleagues avoid wasting time and resources, and decisions are based on evidence"
+   },
+   {
+    "m": "1.10",
+    "i": 0,
+    "q": "Why can an AI chatbot be fluent and wrong at the same time?",
+    "a": "It predicts likely words from patterns; it does not check facts"
+   },
+   {
+    "m": "1.10",
+    "i": 1,
+    "q": "Name two limitations of AI for Nigerian classrooms.",
+    "a": "e.g. may not know the NERDC curriculum; non-Nigerian examples; weak translation into Nigerian languages"
+   },
+   {
+    "m": "1.10",
+    "i": 2,
+    "q": "What must you never enter into an unapproved AI tool?",
+    "a": "Pupils' personal data (names, photos, grades)"
+   },
+   {
+    "m": "1.10",
+    "i": 3,
+    "q": "Who is responsible for AI-drafted material used in class?",
+    "a": "The teacher"
+   },
+   {
+    "m": "1.10",
+    "i": 4,
+    "q": "Name three questions on an AI tool checklist.",
+    "a": "e.g. Is it approved? What data does it collect? Is it accurate? Is it age-appropriate?"
+   },
+   {
+    "m": "1.10",
+    "i": 5,
+    "q": "Name the three levels of the AI competency framework in TRCN's appendix.",
+    "a": "Acquire, Deepen, Create"
+   },
+   {
+    "m": "1.11",
+    "i": 0,
+    "q": "Name the four types of online risk.",
+    "a": "Content, contact, conduct, commercial"
+   },
+   {
+    "m": "1.11",
+    "i": 1,
+    "q": "Give three questions to check online information.",
+    "a": "Who made it? When? Do other reliable sources report it? (also: is the image edited; who gains)"
+   },
+   {
+    "m": "1.11",
+    "i": 2,
+    "q": "A pupil discloses an online concern and asks you to keep it secret. What do you say?",
+    "a": "Thank them, explain you cannot keep it secret, and that you will only tell the person who can help"
+   },
+   {
+    "m": "1.11",
+    "i": 3,
+    "q": "Should you view the messages or images to check?",
+    "a": "No. Record what the pupil said and report to the DSL the same day"
+   },
+   {
+    "m": "1.11",
+    "i": 4,
+    "q": "Name two Nigerian laws relevant to online behaviour.",
+    "a": "Nigeria Data Protection Act 2023; Cybercrimes (Prohibition, Prevention, etc.) Act 2015"
+   },
+   {
+    "m": "1.11",
+    "i": 5,
+    "q": "(Distinguished) Name three parts of a whole-school online safety approach.",
+    "a": "e.g. policy, acceptable use agreement, staff training, taught curriculum, parent sessions, review"
+   },
+   {
+    "m": "1.12",
+    "i": 0,
+    "q": "Name four factors outside school that can affect learning.",
+    "a": "e.g. poverty, displacement, child labour, distance, gender norms, disability"
+   },
+   {
+    "m": "1.12",
+    "i": 1,
+    "q": "Give three classroom practices that show equal respect.",
+    "a": "e.g. correct names, examples from many cultures, stopping mockery, not shaming poverty"
+   },
+   {
+    "m": "1.12",
+    "i": 2,
+    "q": "Does equal opportunity mean treating every learner exactly the same?",
+    "a": "No. Some learners need different support to have the same chance, with the same high expectations"
+   },
+   {
+    "m": "1.12",
+    "i": 3,
+    "q": "A pupil is often late. What should you do first?",
+    "a": "Find out why, privately, before judging"
+   },
+   {
+    "m": "1.12",
+    "i": 4,
+    "q": "(Mentor) Name two simple methods to study how background affects learning.",
+    "a": "e.g. anonymous survey, attendance and results by group, interviews"
+   },
+   {
+    "m": "1.13",
+    "i": 0,
+    "q": "Name two features of middle childhood (6–11) and one teaching implication.",
+    "a": "e.g. concrete thinking, importance of fairness; use concrete materials before abstract ideas"
+   },
+   {
+    "m": "1.13",
+    "i": 1,
+    "q": "Why is public shaming especially harmful in early adolescence?",
+    "a": "Adolescents are highly sensitive to peer judgement and embarrassment"
+   },
+   {
+    "m": "1.13",
+    "i": 2,
+    "q": "Give an age-appropriate self-monitoring tool for young children and for secondary learners.",
+    "a": "e.g. traffic-light cards; plan-monitor-evaluate questions"
+   },
+   {
+    "m": "1.13",
+    "i": 3,
+    "q": "How can puberty affect girls' attendance, and what can a school do?",
+    "a": "Absence during menstruation; provide sanitary products, private toilets and water, and handle it with dignity"
+   },
+   {
+    "m": "1.13",
+    "i": 4,
+    "q": "Why may one class contain learners at different developmental stages?",
+    "a": "Over-age learners who started late or repeated classes"
+   },
+   {
+    "m": "1.14",
+    "i": 0,
+    "q": "Why should teachers check prior knowledge before teaching?",
+    "a": "New learning builds on what pupils already know"
+   },
+   {
+    "m": "1.14",
+    "i": 1,
+    "q": "What is retrieval practice, and why does it help?",
+    "a": "Recalling information from memory; it strengthens long-term memory"
+   },
+   {
+    "m": "1.14",
+    "i": 2,
+    "q": "What is Vygotsky's \"zone of proximal development\"?",
+    "a": "What a learner can do with support but not yet alone"
+   },
+   {
+    "m": "1.14",
+    "i": 3,
+    "q": "Give two signs that might suggest a learning difficulty.",
+    "a": "e.g. persistent difficulty despite good teaching; big gap between oral and written work"
+   },
+   {
+    "m": "1.14",
+    "i": 4,
+    "q": "What should you rule out before referring a learner?",
+    "a": "Sight, hearing and attendance problems"
+   },
+   {
+    "m": "1.15",
+    "i": 0,
+    "q": "What does VAK stand for?",
+    "a": "Visual, auditory, kinaesthetic"
+   },
+   {
+    "m": "1.15",
+    "i": 1,
+    "q": "Does teaching only in a pupil's preferred style improve learning?",
+    "a": "No, research does not support this"
+   },
+   {
+    "m": "1.15",
+    "i": 2,
+    "q": "What is dual coding?",
+    "a": "Combining words with pictures or diagrams"
+   },
+   {
+    "m": "1.15",
+    "i": 3,
+    "q": "How should you choose how to represent content?",
+    "a": "By what fits the content best, then add a second representation"
+   },
+   {
+    "m": "1.15",
+    "i": 4,
+    "q": "Why can labelling a pupil by style be harmful?",
+    "a": "They may avoid tasks and practice they need"
+   },
+   {
+    "m": "1.16",
+    "i": 0,
+    "q": "Which law prohibits discrimination against learners with disabilities in Nigeria?",
+    "a": "The Discrimination Against Persons with Disabilities (Prohibition) Act 2018"
+   },
+   {
+    "m": "1.16",
+    "i": 1,
+    "q": "Give two signs of a possible hearing impairment.",
+    "a": "e.g. not responding when called, watching faces closely"
+   },
+   {
+    "m": "1.16",
+    "i": 2,
+    "q": "Name two adjustments for a learner with sickle cell disease.",
+    "a": "e.g. allow water, rest when needed, catch-up support"
+   },
+   {
+    "m": "1.16",
+    "i": 3,
+    "q": "What are the 4Rs?",
+    "a": "Receive, Reassure, Record, Report"
+   },
+   {
+    "m": "1.16",
+    "i": 4,
+    "q": "Should a teacher diagnose a learning difficulty?",
+    "a": "No: notice, adjust and refer"
+   },
+   {
+    "m": "1.17",
+    "i": 0,
+    "q": "Name three warning signs that a learner may be at risk.",
+    "a": "e.g. very low scores, frequent absence, withdrawal or hunger"
+   },
+   {
+    "m": "1.17",
+    "i": 1,
+    "q": "List the six steps of the remediation cycle.",
+    "a": "Identify, diagnose, plan, teach, monitor, review"
+   },
+   {
+    "m": "1.17",
+    "i": 2,
+    "q": "What is Teaching at the Right Level?",
+    "a": "Grouping learners by current level, not class, for part of the day"
+   },
+   {
+    "m": "1.17",
+    "i": 3,
+    "q": "How often should remediation sessions happen?",
+    "a": "Short and frequent, e.g. 20–30 minutes, three times a week"
+   },
+   {
+    "m": "1.17",
+    "i": 4,
+    "q": "When should a learner leave a remediation group?",
+    "a": "When they meet their target, with continued monitoring"
+   },
+   {
+    "m": "1.18",
+    "i": 0,
+    "q": "What is the current national language of instruction (from November 2025)?",
+    "a": "English, at all levels"
+   },
+   {
+    "m": "1.18",
+    "i": 1,
+    "q": "What is translanguaging?",
+    "a": "Planned use of learners' full language range to support understanding and learning"
+   },
+   {
+    "m": "1.18",
+    "i": 2,
+    "q": "Why use a familiar language if English is the language of instruction?",
+    "a": "As a bridge to understanding, so learners can learn content and English"
+   },
+   {
+    "m": "1.18",
+    "i": 3,
+    "q": "Give one example of language-based discrimination.",
+    "a": "e.g. fining or shaming pupils for speaking their home language"
+   },
+   {
+    "m": "1.18",
+    "i": 4,
+    "q": "Give one example of a culturally responsive teaching example.",
+    "a": "e.g. using market goods or local trades in Mathematics"
+   },
+   {
+    "m": "1.19",
+    "i": 0,
+    "q": "What is the difference between weather and climate?",
+    "a": "Weather is day-to-day; climate is the long-term average pattern"
+   },
+   {
+    "m": "1.19",
+    "i": 1,
+    "q": "Explain the greenhouse effect in one sentence.",
+    "a": "Gases like carbon dioxide trap heat in the atmosphere, warming the Earth"
+   },
+   {
+    "m": "1.19",
+    "i": 2,
+    "q": "Name two climate effects in Nigeria and where they occur.",
+    "a": "e.g. flooding in riverine states; desertification in the north"
+   },
+   {
+    "m": "1.19",
+    "i": 3,
+    "q": "Why should lessons for young children focus on care and action?",
+    "a": "To build love for nature and agency without causing fear"
+   },
+   {
+    "m": "1.19",
+    "i": 4,
+    "q": "Which Nigerian law sets national climate goals?",
+    "a": "The Climate Change Act 2021"
+   }
+  ],
+  "T-D2": [
+   {
+    "m": "2.1",
+    "i": 0,
+    "q": "Name the three levels of planning.",
+    "a": "Long-term, medium-term, short-term"
+   },
+   {
+    "m": "2.1",
+    "i": 1,
+    "q": "List four things a scheme of work should contain.",
+    "a": "e.g. topics, objectives, resources, assessment points"
+   },
+   {
+    "m": "2.1",
+    "i": 2,
+    "q": "Why build buffer weeks into a term plan?",
+    "a": "To allow for holidays, events and disruptions"
+   },
+   {
+    "m": "2.1",
+    "i": 3,
+    "q": "What is co-curricular learning?",
+    "a": "Learning through clubs, excursions and activities linked to the curriculum"
+   },
+   {
+    "m": "2.1",
+    "i": 4,
+    "q": "How can results data help planning?",
+    "a": "It shows where pupils struggle, so time can be planned for those areas"
+   },
+   {
+    "m": "2.2",
+    "i": 0,
+    "q": "What does SMART stand for?",
+    "a": "Specific, Measurable, Achievable, Relevant, Time-bound"
+   },
+   {
+    "m": "2.2",
+    "i": 1,
+    "q": "Why avoid \"pupils will understand\" in an objective?",
+    "a": "It cannot be observed or measured"
+   },
+   {
+    "m": "2.2",
+    "i": 2,
+    "q": "What are success criteria?",
+    "a": "Statements of what a good answer or piece of work includes"
+   },
+   {
+    "m": "2.2",
+    "i": 3,
+    "q": "Give one verb for a higher-order objective.",
+    "a": "e.g. compare, justify, design"
+   },
+   {
+    "m": "2.2",
+    "i": 4,
+    "q": "What makes homework purposeful?",
+    "a": "It practises or extends the lesson objective, is achievable and is checked"
+   },
+   {
+    "m": "2.3",
+    "i": 0,
+    "q": "Name three principles for sequencing content.",
+    "a": "e.g. known to unknown, simple to complex, concrete to abstract"
+   },
+   {
+    "m": "2.3",
+    "i": 1,
+    "q": "List five sections of a lesson note.",
+    "a": "e.g. objectives, materials, introduction, presentation, evaluation"
+   },
+   {
+    "m": "2.3",
+    "i": 2,
+    "q": "Why plan for misconceptions?",
+    "a": "So they can be addressed directly before they become fixed"
+   },
+   {
+    "m": "2.3",
+    "i": 3,
+    "q": "What is lesson study?",
+    "a": "Teachers plan, observe and improve a lesson together"
+   },
+   {
+    "m": "2.3",
+    "i": 4,
+    "q": "What should a multi-grade plan include?",
+    "a": "Tasks for each class level, often with a shared introduction"
+   },
+   {
+    "m": "2.4",
+    "i": 0,
+    "q": "Name the four checks for choosing a resource.",
+    "a": "Purpose, accuracy, accessibility, practicality"
+   },
+   {
+    "m": "2.4",
+    "i": 1,
+    "q": "Give two improvised resources for teaching fractions.",
+    "a": "e.g. oranges, paper folding"
+   },
+   {
+    "m": "2.4",
+    "i": 2,
+    "q": "When is technology worth using?",
+    "a": "When it does something better than the alternative, e.g. shows a hidden process"
+   },
+   {
+    "m": "2.4",
+    "i": 3,
+    "q": "Why have a backup plan?",
+    "a": "Power cuts or device failure can stop the lesson"
+   },
+   {
+    "m": "2.4",
+    "i": 4,
+    "q": "What is one risk of using too many resources at once?",
+    "a": "They can distract from the objective"
+   },
+   {
+    "m": "2.5",
+    "i": 0,
+    "q": "Why is \"Do you understand?\" a weak check?",
+    "a": "Pupils usually say yes, whatever they understand"
+   },
+   {
+    "m": "2.5",
+    "i": 1,
+    "q": "What is wait time, and how long should it be?",
+    "a": "Pausing before taking answers; about 3–5 seconds"
+   },
+   {
+    "m": "2.5",
+    "i": 2,
+    "q": "Describe think–pair–share.",
+    "a": "Think alone, discuss with a partner, share with the class"
+   },
+   {
+    "m": "2.5",
+    "i": 3,
+    "q": "Give two probing questions.",
+    "a": "e.g. \"Why?\" \"How do you know?\""
+   },
+   {
+    "m": "2.5",
+    "i": 4,
+    "q": "Name one way to check the whole class's understanding at once.",
+    "a": "e.g. slates or mini whiteboards"
+   },
+   {
+    "m": "2.6",
+    "i": 0,
+    "q": "Name three group roles.",
+    "a": "e.g. leader, recorder, reporter"
+   },
+   {
+    "m": "2.6",
+    "i": 1,
+    "q": "What is individual accountability?",
+    "a": "Each member is responsible and may be asked to show their learning"
+   },
+   {
+    "m": "2.6",
+    "i": 2,
+    "q": "What is an ideal group size?",
+    "a": "3–5 pupils"
+   },
+   {
+    "m": "2.6",
+    "i": 3,
+    "q": "How can you do group work on fixed benches?",
+    "a": "Pairs and turn-around groups of four"
+   },
+   {
+    "m": "2.6",
+    "i": 4,
+    "q": "Name one common group problem and a fix.",
+    "a": "e.g. dominance; rotating roles"
+   },
+   {
+    "m": "2.7",
+    "i": 0,
+    "q": "What are the three stages of \"I do, we do, you do\"?",
+    "a": "Model; guided practice; independent practice"
+   },
+   {
+    "m": "2.7",
+    "i": 1,
+    "q": "When does explicit instruction work best?",
+    "a": "When introducing new knowledge or skills"
+   },
+   {
+    "m": "2.7",
+    "i": 2,
+    "q": "Name three safety steps for an excursion.",
+    "a": "e.g. parental consent, risk assessment, headcounts"
+   },
+   {
+    "m": "2.7",
+    "i": 3,
+    "q": "How can a teacher adapt strategies?",
+    "a": "Watch responses, ask pupils, slow down or move on as needed"
+   },
+   {
+    "m": "2.7",
+    "i": 4,
+    "q": "Give one low-cost excursion idea.",
+    "a": "e.g. a local market, farm or health centre"
+   },
+   {
+    "m": "2.8",
+    "i": 0,
+    "q": "Define validity.",
+    "a": "The assessment measures what it is meant to measure"
+   },
+   {
+    "m": "2.8",
+    "i": 1,
+    "q": "Define reliability.",
+    "a": "Results are consistent across markers and occasions"
+   },
+   {
+    "m": "2.8",
+    "i": 2,
+    "q": "What is a test blueprint (table of specification)?",
+    "a": "A grid of topics and thinking levels showing marks for each"
+   },
+   {
+    "m": "2.8",
+    "i": 3,
+    "q": "How can values be assessed?",
+    "a": "Observation against simple criteria"
+   },
+   {
+    "m": "2.8",
+    "i": 4,
+    "q": "Why use low-stakes quizzes?",
+    "a": "They strengthen memory and reduce anxiety"
+   },
+   {
+    "m": "2.9",
+    "i": 0,
+    "q": "What are the four steps from assessment to action?",
+    "a": "Analyse, diagnose, act, check"
+   },
+   {
+    "m": "2.9",
+    "i": 1,
+    "q": "When should a teacher refer a pupil to the guidance counsellor?",
+    "a": "e.g. persistent distress, sudden change, family problems"
+   },
+   {
+    "m": "2.9",
+    "i": 2,
+    "q": "Name two rules for safe extra lessons.",
+    "a": "e.g. in an approved setting, in view of others; never alone behind closed doors"
+   },
+   {
+    "m": "2.9",
+    "i": 3,
+    "q": "What approvals are needed for a home visit?",
+    "a": "The head teacher's approval, following school policy, with a colleague and a record"
+   },
+   {
+    "m": "2.9",
+    "i": 4,
+    "q": "What do you do if a pupil discloses harm?",
+    "a": "Follow the 4Rs and report to the DSL"
+   },
+   {
+    "m": "2.10",
+    "i": 0,
+    "q": "What does a reasonable adjustment change?",
+    "a": "How a learner shows learning, not what is assessed"
+   },
+   {
+    "m": "2.10",
+    "i": 1,
+    "q": "Give two possible sources of bias in a test.",
+    "a": "e.g. difficult language, culturally unfamiliar contexts"
+   },
+   {
+    "m": "2.10",
+    "i": 2,
+    "q": "Is it fair to stop a pupil sitting a test for unpaid fees?",
+    "a": "No; fees are an administrative matter unrelated to learning"
+   },
+   {
+    "m": "2.10",
+    "i": 3,
+    "q": "What is moderation?",
+    "a": "Teachers checking each other's marking against a shared scheme"
+   },
+   {
+    "m": "2.10",
+    "i": 4,
+    "q": "What should you do if most pupils get one question wrong?",
+    "a": "Check the question's validity and re-teach if needed"
+   },
+   {
+    "m": "2.11",
+    "i": 0,
+    "q": "Name three features of effective feedback.",
+    "a": "e.g. specific, actionable, timely"
+   },
+   {
+    "m": "2.11",
+    "i": 1,
+    "q": "Why is \"Fair\" a weak report comment?",
+    "a": "It gives no information on strengths or what to do next"
+   },
+   {
+    "m": "2.11",
+    "i": 2,
+    "q": "Give one way to give feedback in a class of 80.",
+    "a": "e.g. whole-class feedback, marking codes, peer assessment"
+   },
+   {
+    "m": "2.11",
+    "i": 3,
+    "q": "List the five steps of a feedback conversation.",
+    "a": "Share evidence; ask learner's view; discuss causes; agree actions; set review"
+   },
+   {
+    "m": "2.11",
+    "i": 4,
+    "q": "How can a parent who cannot read support learning?",
+    "a": "e.g. check homework is done, talk with the child, ensure attendance"
+   },
+   {
+    "m": "2.12",
+    "i": 0,
+    "q": "Name four records a class teacher keeps.",
+    "a": "e.g. register, CA record, mark book, report cards"
+   },
+   {
+    "m": "2.12",
+    "i": 1,
+    "q": "How should you correct an error in a register?",
+    "a": "A single line through it, with initials; no erasing"
+   },
+   {
+    "m": "2.12",
+    "i": 2,
+    "q": "Which law governs the protection of pupils' personal data?",
+    "a": "The Nigeria Data Protection Act 2023"
+   },
+   {
+    "m": "2.12",
+    "i": 3,
+    "q": "Why keep a backup?",
+    "a": "Devices can be lost, stolen or damaged"
+   },
+   {
+    "m": "2.12",
+    "i": 4,
+    "q": "Give one strategy that could follow results analysis.",
+    "a": "e.g. re-teaching a weak topic to one class"
+   },
+   {
+    "m": "2.13",
+    "i": 0,
+    "q": "What should a self-assessment be based on?",
+    "a": "The TRCN standards, with evidence"
+   },
+   {
+    "m": "2.13",
+    "i": 1,
+    "q": "List the columns of a development plan.",
+    "a": "Goal, actions, support, evidence of success, review date"
+   },
+   {
+    "m": "2.13",
+    "i": 2,
+    "q": "What makes CPD effective?",
+    "a": "Sustained, practical, focused on pupils' learning"
+   },
+   {
+    "m": "2.13",
+    "i": 3,
+    "q": "Name one Nigerian subject association.",
+    "a": "e.g. STAN, Mathematical Association of Nigeria"
+   },
+   {
+    "m": "2.13",
+    "i": 4,
+    "q": "Why does TRCN require CPD?",
+    "a": "For continued registration and professional growth"
+   },
+   {
+    "m": "2.14",
+    "i": 0,
+    "q": "Name three signs of burnout.",
+    "a": "e.g. constant tiredness, irritability, loss of enthusiasm"
+   },
+   {
+    "m": "2.14",
+    "i": 1,
+    "q": "Give two time-saving marking practices.",
+    "a": "e.g. whole-class feedback, marking codes"
+   },
+   {
+    "m": "2.14",
+    "i": 2,
+    "q": "What is a healthy work boundary?",
+    "a": "e.g. set times when you do not answer work messages"
+   },
+   {
+    "m": "2.14",
+    "i": 3,
+    "q": "Name two proper channels for raising systemic concerns.",
+    "a": "e.g. head teacher, NUT, SUBEB/Ministry"
+   },
+   {
+    "m": "2.14",
+    "i": 4,
+    "q": "How can a department reduce planning workload?",
+    "a": "Share and reuse schemes of work and lesson notes"
+   },
+   {
+    "m": "2.15",
+    "i": 0,
+    "q": "Which section of the Constitution protects dignity?",
+    "a": "Section 34"
+   },
+   {
+    "m": "2.15",
+    "i": 1,
+    "q": "Name two laws that protect children from violence.",
+    "a": "e.g. Child's Rights Act 2003; VAPP Act 2015"
+   },
+   {
+    "m": "2.15",
+    "i": 2,
+    "q": "Name the five types of abuse listed in this module.",
+    "a": "Physical, emotional, sexual, neglect, exploitation"
+   },
+   {
+    "m": "2.15",
+    "i": 3,
+    "q": "What should you do during a seizure?",
+    "a": "Protect the head, time it, don't restrain, recovery position after; get help"
+   },
+   {
+    "m": "2.15",
+    "i": 4,
+    "q": "Should you investigate suspected abuse yourself?",
+    "a": "No; record and report to the DSL"
+   },
+   {
+    "m": "2.16",
+    "i": 0,
+    "q": "Why use several sources to identify talent?",
+    "a": "One test can miss talent, e.g. in learners still learning English"
+   },
+   {
+    "m": "2.16",
+    "i": 1,
+    "q": "What does \"twice exceptional\" mean?",
+    "a": "A learner who is both gifted and has a disability"
+   },
+   {
+    "m": "2.16",
+    "i": 2,
+    "q": "Give two ways to support a high performer.",
+    "a": "e.g. enrichment projects, challenge questions, clubs"
+   },
+   {
+    "m": "2.16",
+    "i": 3,
+    "q": "Name a Nigerian national institution for gifted children.",
+    "a": "The Federal Government Academy, Suleja"
+   },
+   {
+    "m": "2.16",
+    "i": 4,
+    "q": "Give two possible causes of very low performance.",
+    "a": "e.g. sensory impairment, frequent absence"
+   },
+   {
+    "m": "2.17",
+    "i": 0,
+    "q": "What are the 4Rs?",
+    "a": "Receive, Reassure, Record, Report"
+   },
+   {
+    "m": "2.17",
+    "i": 1,
+    "q": "Can you promise a child to keep a disclosure secret?",
+    "a": "No"
+   },
+   {
+    "m": "2.17",
+    "i": 2,
+    "q": "Give an example of a leading question to avoid.",
+    "a": "e.g. \"Did your uncle do it?\""
+   },
+   {
+    "m": "2.17",
+    "i": 3,
+    "q": "Who should you report to?",
+    "a": "The Designated Safeguarding Lead, the same day"
+   },
+   {
+    "m": "2.17",
+    "i": 4,
+    "q": "What should you do if the concern is about a colleague?",
+    "a": "Report to the head teacher (or proprietor/authority if about the head)"
+   },
+   {
+    "m": "2.18",
+    "i": 0,
+    "q": "How many classroom rules are recommended, and how should they be phrased?",
+    "a": "Three to five, stated positively"
+   },
+   {
+    "m": "2.18",
+    "i": 1,
+    "q": "Name three positive behaviour strategies.",
+    "a": "e.g. specific praise, proximity, private correction"
+   },
+   {
+    "m": "2.18",
+    "i": 2,
+    "q": "Why avoid public humiliation?",
+    "a": "It harms learning, relationships and wellbeing, and violates dignity"
+   },
+   {
+    "m": "2.18",
+    "i": 3,
+    "q": "What are the three restorative questions?",
+    "a": "What happened? Who was affected? How can we put it right?"
+   },
+   {
+    "m": "2.18",
+    "i": 4,
+    "q": "Give one way to build learner independence.",
+    "a": "e.g. teaching self-testing; class library with pupil librarians"
+   },
+   {
+    "m": "2.19",
+    "i": 0,
+    "q": "Name three causes of interrupted schooling in Nigeria.",
+    "a": "e.g. insecurity, flooding, epidemics"
+   },
+   {
+    "m": "2.19",
+    "i": 1,
+    "q": "Give two flexible learning methods.",
+    "a": "e.g. take-home packs, radio lessons"
+   },
+   {
+    "m": "2.19",
+    "i": 2,
+    "q": "Should teachers ask returning pupils to describe what happened?",
+    "a": "No; don't press children to describe traumatic events"
+   },
+   {
+    "m": "2.19",
+    "i": 3,
+    "q": "List three parts of a reintegration plan.",
+    "a": "e.g. welcome routine, diagnostic assessment, catch-up, psychosocial support"
+   },
+   {
+    "m": "2.19",
+    "i": 4,
+    "q": "Which national policy covers school safety and emergencies?",
+    "a": "The National Policy on Safety, Security and Violence-Free Schools (2021)"
+   },
+   {
+    "m": "2.20",
+    "i": 0,
+    "q": "Name three forms of teacher collaboration.",
+    "a": "e.g. shared planning, team teaching, peer observation"
+   },
+   {
+    "m": "2.20",
+    "i": 1,
+    "q": "What is collective responsibility?",
+    "a": "Teachers sharing responsibility for all pupils' outcomes, not just their own class"
+   },
+   {
+    "m": "2.20",
+    "i": 2,
+    "q": "Give two features of good coaching feedback.",
+    "a": "e.g. specific, focused on one or two points, agreed next step"
+   },
+   {
+    "m": "2.20",
+    "i": 3,
+    "q": "How should you receive feedback?",
+    "a": "Listen, ask for examples, try it, report back"
+   },
+   {
+    "m": "2.20",
+    "i": 4,
+    "q": "Where could a teacher share a project write-up?",
+    "a": "e.g. school newsletter, subject association journal, conference"
+   }
+  ],
+  "T-D3": [
+   {
+    "m": "3.1",
+    "i": 0,
+    "q": "Which section of the Constitution protects dignity?",
+    "a": "Section 34"
+   },
+   {
+    "m": "3.1",
+    "i": 1,
+    "q": "Does Standard 3.1 allow corporal punishment?",
+    "a": "No"
+   },
+   {
+    "m": "3.1",
+    "i": 2,
+    "q": "When can confidential information about a learner be shared?",
+    "a": "When law, the learner's interest (e.g. risk of harm) or public interest requires it, with those who need to know"
+   },
+   {
+    "m": "3.1",
+    "i": 3,
+    "q": "What does \"keeping personal ideology in check\" mean?",
+    "a": "Not imposing your religious or political views, and treating all beliefs respectfully"
+   },
+   {
+    "m": "3.1",
+    "i": 4,
+    "q": "Give two positive alternatives to physical punishment.",
+    "a": "e.g. private correction, logical consequences"
+   },
+   {
+    "m": "3.2",
+    "i": 0,
+    "q": "Name three behaviours that cross professional boundaries.",
+    "a": "e.g. private secret messaging, gifts to one learner, being alone behind closed doors"
+   },
+   {
+    "m": "3.2",
+    "i": 1,
+    "q": "What is grooming?",
+    "a": "Building trust with a child (and family) in order to abuse them"
+   },
+   {
+    "m": "3.2",
+    "i": 2,
+    "q": "How should teachers communicate with younger learners outside school?",
+    "a": "Through parents and school-approved channels"
+   },
+   {
+    "m": "3.2",
+    "i": 3,
+    "q": "What should you do if you are concerned about a colleague's conduct with a learner?",
+    "a": "Report to the head teacher or DSL; don't investigate yourself"
+   },
+   {
+    "m": "3.2",
+    "i": 4,
+    "q": "Can you post photos of learners on your personal social media?",
+    "a": "Not without consent and school approval"
+   },
+   {
+    "m": "3.3",
+    "i": 0,
+    "q": "Name the five steps of the responsibility cycle.",
+    "a": "Diagnose, advise, plan, implement, evaluate"
+   },
+   {
+    "m": "3.3",
+    "i": 1,
+    "q": "When is delegation acceptable?",
+    "a": "In limited cases, under direct supervision"
+   },
+   {
+    "m": "3.3",
+    "i": 2,
+    "q": "Can a class captain teach your lesson while you are away?",
+    "a": "No"
+   },
+   {
+    "m": "3.3",
+    "i": 3,
+    "q": "What should you do if you must be absent?",
+    "a": "Get permission, arrange cover through the school, and leave work set"
+   },
+   {
+    "m": "3.3",
+    "i": 4,
+    "q": "What is the difference between \"directing\" and \"leading\" a programme?",
+    "a": "Directing coordinates implementation; leading sets direction and accounts for results school-wide"
+   },
+   {
+    "m": "3.4",
+    "i": 0,
+    "q": "Is a romantic relationship between a teacher and a learner ever acceptable?",
+    "a": "No"
+   },
+   {
+    "m": "3.4",
+    "i": 1,
+    "q": "Name two laws relevant to sexual misconduct against learners.",
+    "a": "e.g. Child's Rights Act 2003; VAPP Act 2015"
+   },
+   {
+    "m": "3.4",
+    "i": 2,
+    "q": "Name two situations where breaches are more likely.",
+    "a": "e.g. one-to-one time out of sight, private messaging"
+   },
+   {
+    "m": "3.4",
+    "i": 3,
+    "q": "What should you do if a learner reports misconduct by a teacher?",
+    "a": "Listen, don't promise secrecy, record, report to the head teacher or DSL"
+   },
+   {
+    "m": "3.4",
+    "i": 4,
+    "q": "How can moderation of marking help prevent abuse?",
+    "a": "No single teacher controls grades alone"
+   },
+   {
+    "m": "3.5",
+    "i": 0,
+    "q": "Give three examples of corruption in schools.",
+    "a": "e.g. unauthorised levies, selling marks, misusing funds"
+   },
+   {
+    "m": "3.5",
+    "i": 1,
+    "q": "Which body enforces the Corrupt Practices Act?",
+    "a": "The ICPC"
+   },
+   {
+    "m": "3.5",
+    "i": 2,
+    "q": "Name three possible signs of cult activity among learners.",
+    "a": "e.g. secret symbols, intimidation of others, initiation injuries"
+   },
+   {
+    "m": "3.5",
+    "i": 3,
+    "q": "Should a teacher confront a suspected cult group?",
+    "a": "No; report to the principal, who involves authorities"
+   },
+   {
+    "m": "3.5",
+    "i": 4,
+    "q": "What should you do when collecting authorised money?",
+    "a": "Issue receipts, keep records, hand it over promptly"
+   },
+   {
+    "m": "3.6",
+    "i": 0,
+    "q": "What is the difference between external control and self-discipline?",
+    "a": "Self-discipline continues without supervision because learners understand and choose it"
+   },
+   {
+    "m": "3.6",
+    "i": 1,
+    "q": "What is an individual behaviour plan?",
+    "a": "Agreed targets, support, rewards and review for a learner with persistent difficulty"
+   },
+   {
+    "m": "3.6",
+    "i": 2,
+    "q": "Give two ways to give learners responsibility.",
+    "a": "e.g. monitors, peer mediators"
+   },
+   {
+    "m": "3.6",
+    "i": 3,
+    "q": "Why does teacher modelling matter?",
+    "a": "Learners copy what teachers do"
+   },
+   {
+    "m": "3.6",
+    "i": 4,
+    "q": "Why look for causes of behaviour?",
+    "a": "Problems such as hunger or bullying may underlie it"
+   },
+   {
+    "m": "3.7",
+    "i": 0,
+    "q": "What three features define bullying?",
+    "a": "Repeated, intentional, imbalance of power"
+   },
+   {
+    "m": "3.7",
+    "i": 1,
+    "q": "Is senior–junior hazing acceptable as \"tradition\"?",
+    "a": "No; it is bullying"
+   },
+   {
+    "m": "3.7",
+    "i": 2,
+    "q": "Name the five response steps.",
+    "a": "Stop safely, protect, document, report, address the behaviour"
+   },
+   {
+    "m": "3.7",
+    "i": 3,
+    "q": "Name two things to avoid when responding.",
+    "a": "e.g. public shaming, victim-blaming"
+   },
+   {
+    "m": "3.7",
+    "i": 4,
+    "q": "When does bullying also become a safeguarding matter?",
+    "a": "When there is serious harm, sexual harassment or abuse"
+   },
+   {
+    "m": "3.8",
+    "i": 0,
+    "q": "Name three ways to show respect to colleagues.",
+    "a": "e.g. respectful language, disagreeing privately, no gossip"
+   },
+   {
+    "m": "3.8",
+    "i": 1,
+    "q": "Give two examples of social discrimination among staff.",
+    "a": "e.g. ethnic jokes, unfair duties based on origin"
+   },
+   {
+    "m": "3.8",
+    "i": 2,
+    "q": "Is asking for help a sign of weakness?",
+    "a": "No; it is professional"
+   },
+   {
+    "m": "3.8",
+    "i": 3,
+    "q": "Why never criticise a colleague in front of learners?",
+    "a": "It undermines their authority and the profession"
+   },
+   {
+    "m": "3.8",
+    "i": 4,
+    "q": "Give two strategies for esprit de corps.",
+    "a": "e.g. induction buddies, celebrating achievements"
+   },
+   {
+    "m": "3.9",
+    "i": 0,
+    "q": "What is plagiarism?",
+    "a": "Presenting others' work as your own"
+   },
+   {
+    "m": "3.9",
+    "i": 1,
+    "q": "What is touting?",
+    "a": "Pressuring others' pupils or clients to use your services"
+   },
+   {
+    "m": "3.9",
+    "i": 2,
+    "q": "Give an example of misrepresentation.",
+    "a": "e.g. claiming a qualification you don't have"
+   },
+   {
+    "m": "3.9",
+    "i": 3,
+    "q": "How can you use a colleague's materials honestly?",
+    "a": "Ask permission and give credit"
+   },
+   {
+    "m": "3.9",
+    "i": 4,
+    "q": "What should you do first if a colleague's integrity falls short?",
+    "a": "Usually speak privately and offer support; use procedure if needed"
+   },
+   {
+    "m": "3.10",
+    "i": 0,
+    "q": "Which law governs copyright in Nigeria?",
+    "a": "The Copyright Act 2022"
+   },
+   {
+    "m": "3.10",
+    "i": 1,
+    "q": "Which body administers it?",
+    "a": "The Nigerian Copyright Commission"
+   },
+   {
+    "m": "3.10",
+    "i": 2,
+    "q": "Is photocopying a whole textbook to sell allowed?",
+    "a": "No"
+   },
+   {
+    "m": "3.10",
+    "i": 3,
+    "q": "What is an open educational resource?",
+    "a": "A resource licensed for free use, often with adaptation allowed, under its licence conditions"
+   },
+   {
+    "m": "3.10",
+    "i": 4,
+    "q": "What should an acknowledgement include?",
+    "a": "Author, title, year, publisher or website"
+   },
+   {
+    "m": "3.11",
+    "i": 0,
+    "q": "List the five steps for resolving a difference with a colleague.",
+    "a": "Stay calm/private; describe the issue; listen; find a solution; agree and follow up"
+   },
+   {
+    "m": "3.11",
+    "i": 1,
+    "q": "Name two things to avoid in a staff dispute.",
+    "a": "e.g. arguing in front of learners, posting on social media"
+   },
+   {
+    "m": "3.11",
+    "i": 2,
+    "q": "When should you escalate straight away?",
+    "a": "For serious matters such as misconduct, harassment or safeguarding"
+   },
+   {
+    "m": "3.11",
+    "i": 3,
+    "q": "What is the facilitator's key rule?",
+    "a": "Stay neutral"
+   },
+   {
+    "m": "3.11",
+    "i": 4,
+    "q": "What is an \"I\" statement?",
+    "a": "Describing your feelings and the issue without blaming (\"I felt...when...\")"
+   },
+   {
+    "m": "3.12",
+    "i": 0,
+    "q": "What does objectivity in duties mean?",
+    "a": "Deciding on evidence and fairness, not friendship, gifts or bias"
+   },
+   {
+    "m": "3.12",
+    "i": 1,
+    "q": "Name three leadership styles.",
+    "a": "e.g. directive, coaching, democratic"
+   },
+   {
+    "m": "3.12",
+    "i": 2,
+    "q": "Give two non-financial incentives for colleagues.",
+    "a": "e.g. recognition, CPD opportunities"
+   },
+   {
+    "m": "3.12",
+    "i": 3,
+    "q": "How can a teacher select prefects objectively?",
+    "a": "A transparent process with clear criteria"
+   },
+   {
+    "m": "3.12",
+    "i": 4,
+    "q": "What does building leadership capacity involve?",
+    "a": "Delegating real responsibility, coaching and creating leadership pathways"
+   },
+   {
+    "m": "3.13",
+    "i": 0,
+    "q": "Name two democratic practices in a school.",
+    "a": "e.g. student councils, real consultation in staff meetings"
+   },
+   {
+    "m": "3.13",
+    "i": 1,
+    "q": "What does all-round development include?",
+    "a": "Intellectual, physical, social, emotional, moral and spiritual growth"
+   },
+   {
+    "m": "3.13",
+    "i": 2,
+    "q": "Name three forms of exam malpractice.",
+    "a": "e.g. leaked questions, impersonation, invigilators helping candidates"
+   },
+   {
+    "m": "3.13",
+    "i": 3,
+    "q": "Which law makes exam malpractice a crime?",
+    "a": "The Examination Malpractices Act"
+   },
+   {
+    "m": "3.13",
+    "i": 4,
+    "q": "Give two ways to prevent malpractice.",
+    "a": "e.g. strict invigilation, good preparation"
+   },
+   {
+    "m": "3.14",
+    "i": 0,
+    "q": "What does DSL stand for?",
+    "a": "Designated Safeguarding Lead"
+   },
+   {
+    "m": "3.14",
+    "i": 1,
+    "q": "Name four core safeguarding arrangements.",
+    "a": "e.g. DSL, policy, reporting route, secure records"
+   },
+   {
+    "m": "3.14",
+    "i": 2,
+    "q": "Where should safeguarding records be kept?",
+    "a": "Secure, confidential, separate from academic files"
+   },
+   {
+    "m": "3.14",
+    "i": 3,
+    "q": "Name three external referral services.",
+    "a": "e.g. social welfare, police juvenile desk, health facility"
+   },
+   {
+    "m": "3.14",
+    "i": 4,
+    "q": "What should a periodic review check?",
+    "a": "e.g. response times, record completeness, staff training"
+   },
+   {
+    "m": "3.15",
+    "i": 0,
+    "q": "Name four things parents have a right to know.",
+    "a": "e.g. progress, attendance, behaviour, incidents"
+   },
+   {
+    "m": "3.15",
+    "i": 1,
+    "q": "What does \"timely\" mean here?",
+    "a": "Problems shared early, not only at the end of term"
+   },
+   {
+    "m": "3.15",
+    "i": 2,
+    "q": "How can you communicate with parents who cannot read?",
+    "a": "e.g. calls, voice notes, meetings in their language"
+   },
+   {
+    "m": "3.15",
+    "i": 3,
+    "q": "When should you consult the DSL before sharing with a parent?",
+    "a": "If sharing could put the child at risk"
+   },
+   {
+    "m": "3.15",
+    "i": 4,
+    "q": "Give one way to strengthen school–parent partnership.",
+    "a": "e.g. open days, parent workshops"
+   },
+   {
+    "m": "3.16",
+    "i": 0,
+    "q": "Why can gifts from parents be a problem?",
+    "a": "They can create obligation or appear to influence treatment of the child"
+   },
+   {
+    "m": "3.16",
+    "i": 1,
+    "q": "Name two warning signs about a gift.",
+    "a": "e.g. given just before results; money or high value"
+   },
+   {
+    "m": "3.16",
+    "i": 2,
+    "q": "What is usually acceptable?",
+    "a": "Small, open tokens such as a class card, within school policy"
+   },
+   {
+    "m": "3.16",
+    "i": 3,
+    "q": "Give one situation that could compromise self-respect.",
+    "a": "e.g. borrowing money from parents"
+   },
+   {
+    "m": "3.16",
+    "i": 4,
+    "q": "What is a gifts register?",
+    "a": "A record where staff declare gifts offered or received"
+   },
+   {
+    "m": "3.17",
+    "i": 0,
+    "q": "What should you do if asked to teach outside your competence?",
+    "a": "Say so honestly and seek support, training or alternatives"
+   },
+   {
+    "m": "3.17",
+    "i": 1,
+    "q": "What does professional independence mean?",
+    "a": "Exercising professional judgement and resisting improper pressure, within law and policy"
+   },
+   {
+    "m": "3.17",
+    "i": 2,
+    "q": "Name four key contract terms.",
+    "a": "e.g. duties, salary, notice period, grievance procedure"
+   },
+   {
+    "m": "3.17",
+    "i": 3,
+    "q": "Is professional independence a licence to ignore the curriculum?",
+    "a": "No"
+   },
+   {
+    "m": "3.17",
+    "i": 4,
+    "q": "Why give proper notice when leaving?",
+    "a": "It is a contractual duty and protects learners"
+   },
+   {
+    "m": "3.18",
+    "i": 0,
+    "q": "Which union represents teachers in Nigeria?",
+    "a": "The Nigeria Union of Teachers (NUT)"
+   },
+   {
+    "m": "3.18",
+    "i": 1,
+    "q": "Name two professional ways to pursue fair pay.",
+    "a": "e.g. union channels, grievance procedures with evidence"
+   },
+   {
+    "m": "3.18",
+    "i": 2,
+    "q": "Is charging learners extra fees to make up pay acceptable?",
+    "a": "No"
+   },
+   {
+    "m": "3.18",
+    "i": 3,
+    "q": "What is an SBMC?",
+    "a": "A School-Based Management Committee involving the community in school improvement"
+   },
+   {
+    "m": "3.18",
+    "i": 4,
+    "q": "What should teachers' advice to stakeholders be?",
+    "a": "Evidence-based and non-partisan"
+   }
+  ],
+  "T-D4": [
+   {
+    "m": "4.1",
+    "i": 0,
+    "q": "Who conducts induction into the teaching profession?",
+    "a": "TRCN"
+   },
+   {
+    "m": "4.1",
+    "i": 1,
+    "q": "Name two things induction introduces.",
+    "a": "e.g. ethics and Code of Conduct, registration requirements"
+   },
+   {
+    "m": "4.1",
+    "i": 2,
+    "q": "What should a teacher who was never inducted do?",
+    "a": "Contact TRCN about registration and qualification routes"
+   },
+   {
+    "m": "4.1",
+    "i": 3,
+    "q": "Name one commitment in the oath.",
+    "a": "e.g. upholding the Code of Conduct"
+   },
+   {
+    "m": "4.1",
+    "i": 4,
+    "q": "How can a school extend induction values?",
+    "a": "e.g. re-dedication events, welcoming new staff"
+   },
+   {
+    "m": "4.2",
+    "i": 0,
+    "q": "Which Act established TRCN?",
+    "a": "The TRCN Act No. 31 of 1993"
+   },
+   {
+    "m": "4.2",
+    "i": 1,
+    "q": "How often must teachers re-categorise?",
+    "a": "Every five years"
+   },
+   {
+    "m": "4.2",
+    "i": 2,
+    "q": "Why does registration protect learners?",
+    "a": "It ensures teachers are qualified and accountable"
+   },
+   {
+    "m": "4.2",
+    "i": 3,
+    "q": "Where should you check current procedures?",
+    "a": "The TRCN website or portal"
+   },
+   {
+    "m": "4.2",
+    "i": 4,
+    "q": "What is the basis of a teacher's category?",
+    "a": "Their qualifications"
+   },
+   {
+    "m": "4.3",
+    "i": 0,
+    "q": "How often must the teaching licence be renewed?",
+    "a": "Every three years"
+   },
+   {
+    "m": "4.3",
+    "i": 1,
+    "q": "What is the difference between registration and licence?",
+    "a": "Registration is entry on the register; the licence is time-limited permission to practise"
+   },
+   {
+    "m": "4.3",
+    "i": 2,
+    "q": "What must you pay every year?",
+    "a": "Annual TRCN subscription (dues)"
+   },
+   {
+    "m": "4.3",
+    "i": 3,
+    "q": "What links licence renewal to learning?",
+    "a": "CPD credits"
+   },
+   {
+    "m": "4.3",
+    "i": 4,
+    "q": "Where should you check fees and procedures?",
+    "a": "The TRCN portal"
+   },
+   {
+    "m": "4.4",
+    "i": 0,
+    "q": "How long is the internship for NCE holders?",
+    "a": "Two years"
+   },
+   {
+    "m": "4.4",
+    "i": 1,
+    "q": "How long for B.Ed holders?",
+    "a": "One year"
+   },
+   {
+    "m": "4.4",
+    "i": 2,
+    "q": "Which policy sets the internship?",
+    "a": "The National Teacher Policy (2025)"
+   },
+   {
+    "m": "4.4",
+    "i": 3,
+    "q": "Name three features of a good internship.",
+    "a": "e.g. a named mentor, regular observation, a portfolio"
+   },
+   {
+    "m": "4.4",
+    "i": 4,
+    "q": "What should an intern's portfolio include?",
+    "a": "Lesson plans, observations, feedback, reflections, evidence against the standards"
+   },
+   {
+    "m": "4.5",
+    "i": 0,
+    "q": "What does APER stand for?",
+    "a": "Annual Performance Evaluation Report / Form"
+   },
+   {
+    "m": "4.5",
+    "i": 1,
+    "q": "Name three sources of evidence for development needs.",
+    "a": "e.g. APER, peer review, learner results"
+   },
+   {
+    "m": "4.5",
+    "i": 2,
+    "q": "How many priority needs should a plan focus on?",
+    "a": "Two or three"
+   },
+   {
+    "m": "4.5",
+    "i": 3,
+    "q": "List the steps of the annual cycle.",
+    "a": "Review, identify, plan, act, review"
+   },
+   {
+    "m": "4.5",
+    "i": 4,
+    "q": "Give one way to widen colleagues' networks.",
+    "a": "e.g. connecting them to subject associations"
+   },
+   {
+    "m": "4.6",
+    "i": 0,
+    "q": "What are CPD credits needed for?",
+    "a": "Licence renewal"
+   },
+   {
+    "m": "4.6",
+    "i": 1,
+    "q": "Name the five areas CPD should improve.",
+    "a": "Knowledge, skills, values, attitudes, conduct"
+   },
+   {
+    "m": "4.6",
+    "i": 2,
+    "q": "Where are credit totals and approved activities set out?",
+    "a": "TRCN's CPD guidance on the portal"
+   },
+   {
+    "m": "4.6",
+    "i": 3,
+    "q": "Name four columns of a CPD record.",
+    "a": "e.g. date, activity, credits, evidence"
+   },
+   {
+    "m": "4.6",
+    "i": 4,
+    "q": "Why earn credits steadily?",
+    "a": "To avoid last-minute rushes and improve teaching continuously"
+   },
+   {
+    "m": "4.7",
+    "i": 0,
+    "q": "Name the three kinds of activity in the standard.",
+    "a": "TRCN, stakeholder, self-directed"
+   },
+   {
+    "m": "4.7",
+    "i": 1,
+    "q": "Give two stakeholder providers.",
+    "a": "e.g. SUBEB, subject associations"
+   },
+   {
+    "m": "4.7",
+    "i": 2,
+    "q": "Why is variety important?",
+    "a": "Different activities build different things"
+   },
+   {
+    "m": "4.7",
+    "i": 3,
+    "q": "Give one way to enable a colleague's development.",
+    "a": "e.g. covering their class"
+   },
+   {
+    "m": "4.7",
+    "i": 4,
+    "q": "What counts as evidence?",
+    "a": "Certificates, attendance, notes, reflections, changes to practice"
+   },
+   {
+    "m": "4.8",
+    "i": 0,
+    "q": "Over what period should evidence of excellence be drawn?",
+    "a": "The past three years"
+   },
+   {
+    "m": "4.8",
+    "i": 1,
+    "q": "Name four types of evidence.",
+    "a": "e.g. publications, research, awards, recognition"
+   },
+   {
+    "m": "4.8",
+    "i": 2,
+    "q": "What four qualities make a model professional?",
+    "a": "Distinguished scholarship, community development, promotion of education, exemplary integrity"
+   },
+   {
+    "m": "4.8",
+    "i": 3,
+    "q": "Why must evidence be verifiable?",
+    "a": "To protect the profession's honour and integrity"
+   },
+   {
+    "m": "4.8",
+    "i": 4,
+    "q": "Give one way to build a record of excellence.",
+    "a": "e.g. write up successful projects"
+   },
+   {
+    "m": "4.9",
+    "i": 0,
+    "q": "Name three signs of professional commitment.",
+    "a": "e.g. preparation, ongoing learning, meeting obligations"
+   },
+   {
+    "m": "4.9",
+    "i": 1,
+    "q": "Name three career pathways in teaching.",
+    "a": "e.g. subject leadership, school leadership, teacher education"
+   },
+   {
+    "m": "4.9",
+    "i": 2,
+    "q": "Name two things that sustain commitment.",
+    "a": "e.g. purpose, supportive colleagues"
+   },
+   {
+    "m": "4.9",
+    "i": 3,
+    "q": "What does \"top priority\" mean in practice?",
+    "a": "Professional duties are not displaced by side businesses during school time"
+   },
+   {
+    "m": "4.9",
+    "i": 4,
+    "q": "How long should a career plan look ahead?",
+    "a": "Three to five years"
+   },
+   {
+    "m": "4.10",
+    "i": 0,
+    "q": "Give two ways to save lesson time.",
+    "a": "e.g. starter tasks, routines, printed summaries"
+   },
+   {
+    "m": "4.10",
+    "i": 1,
+    "q": "Is skipping topics efficient?",
+    "a": "No; it reduces quality"
+   },
+   {
+    "m": "4.10",
+    "i": 2,
+    "q": "What does cost-effective mean in teaching?",
+    "a": "The best learning for the resources available"
+   },
+   {
+    "m": "4.10",
+    "i": 3,
+    "q": "Give one low-cost, high-impact approach.",
+    "a": "e.g. retrieval practice"
+   },
+   {
+    "m": "4.10",
+    "i": 4,
+    "q": "Give one example of efficiency in administration.",
+    "a": "e.g. electronic score sheets"
+   },
+   {
+    "m": "4.11",
+    "i": 0,
+    "q": "List the five steps of the reflection model.",
+    "a": "Describe, feelings, evaluate, analyse, action"
+   },
+   {
+    "m": "4.11",
+    "i": 1,
+    "q": "What evidence can inform reflection?",
+    "a": "e.g. exit tickets, pupils' books, test results"
+   },
+   {
+    "m": "4.11",
+    "i": 2,
+    "q": "What is a PLC?",
+    "a": "A small group of teachers meeting regularly to improve learning using evidence"
+   },
+   {
+    "m": "4.11",
+    "i": 3,
+    "q": "How often should short reflection happen?",
+    "a": "Regularly, e.g. after key lessons"
+   },
+   {
+    "m": "4.11",
+    "i": 4,
+    "q": "What should you do with feedback?",
+    "a": "Record it, choose an action, try it, review"
+   },
+   {
+    "m": "4.12",
+    "i": 0,
+    "q": "Name the four qualities of dedication in the standard.",
+    "a": "Punctual, meticulous, diligent, trustworthy"
+   },
+   {
+    "m": "4.12",
+    "i": 1,
+    "q": "Why does punctuality matter?",
+    "a": "Lost learning time is rarely recovered"
+   },
+   {
+    "m": "4.12",
+    "i": 2,
+    "q": "Give an example of meticulous work.",
+    "a": "e.g. accurate records"
+   },
+   {
+    "m": "4.12",
+    "i": 3,
+    "q": "Give an example of a school target.",
+    "a": "e.g. 80% of Primary 3 reading at level"
+   },
+   {
+    "m": "4.12",
+    "i": 4,
+    "q": "Does dedication mean working without limits?",
+    "a": "No; it must be sustainable"
+   },
+   {
+    "m": "4.13",
+    "i": 0,
+    "q": "Name TRCN's two disciplinary bodies.",
+    "a": "Teachers Investigation Panel; Teachers Tribunal"
+   },
+   {
+    "m": "4.13",
+    "i": 1,
+    "q": "What should you do if summoned?",
+    "a": "Respond promptly, cooperate honestly, attend; you may seek advice"
+   },
+   {
+    "m": "4.13",
+    "i": 2,
+    "q": "Why does the profession regulate itself?",
+    "a": "To protect learners, maintain standards and protect the profession's reputation"
+   },
+   {
+    "m": "4.13",
+    "i": 3,
+    "q": "Does moral support mean never disagreeing?",
+    "a": "No; give feedback through proper channels"
+   },
+   {
+    "m": "4.13",
+    "i": 4,
+    "q": "Name two TRCN programmes to promote.",
+    "a": "e.g. registration, CPD"
+   },
+   {
+    "m": "4.14",
+    "i": 0,
+    "q": "Name three ways teachers can build community.",
+    "a": "e.g. reading clubs, sanitation campaigns, SBMCs"
+   },
+   {
+    "m": "4.14",
+    "i": 1,
+    "q": "What is the first principle of community work?",
+    "a": "Listen first"
+   },
+   {
+    "m": "4.14",
+    "i": 2,
+    "q": "Why stay non-partisan?",
+    "a": "To be trusted by all groups"
+   },
+   {
+    "m": "4.14",
+    "i": 3,
+    "q": "List the community problem-solving cycle.",
+    "a": "Listen, identify, plan, act, review"
+   },
+   {
+    "m": "4.14",
+    "i": 4,
+    "q": "What must you remember when learners take part?",
+    "a": "Safeguarding rules"
+   },
+   {
+    "m": "4.15",
+    "i": 0,
+    "q": "Which Act makes basic education free and compulsory?",
+    "a": "The Compulsory, Free Universal Basic Education Act 2004"
+   },
+   {
+    "m": "4.15",
+    "i": 1,
+    "q": "Which Act protects learners' personal data?",
+    "a": "The Nigeria Data Protection Act 2023"
+   },
+   {
+    "m": "4.15",
+    "i": 2,
+    "q": "Which Act regulates the teaching profession?",
+    "a": "The TRCN Act No. 31 of 1993"
+   },
+   {
+    "m": "4.15",
+    "i": 3,
+    "q": "Name two proper channels for reporting violations.",
+    "a": "e.g. SUBEB or Ministry, TRCN"
+   },
+   {
+    "m": "4.15",
+    "i": 4,
+    "q": "Why check current versions of laws?",
+    "a": "Laws and policies change"
+   }
+  ],
+  "L-D1": [
+   {
+    "m": "L1.1",
+    "i": 0,
+    "q": "Name three types of data a school self-evaluation should use.",
+    "a": "e.g. attendance, results, lesson observations, views of staff, learners and parents"
+   },
+   {
+    "m": "L1.1",
+    "i": 1,
+    "q": "About how many priorities should an SDP contain, and why?",
+    "a": "Three to five; a few priorities can be resourced and monitored properly"
+   },
+   {
+    "m": "L1.1",
+    "i": 2,
+    "q": "List four parts every SDP priority needs.",
+    "a": "Target, actions, lead, resources, monitoring (any four)"
+   },
+   {
+    "m": "L1.1",
+    "i": 3,
+    "q": "What is the difference between tracking activities and tracking outcomes?",
+    "a": "Activities show what was done; outcomes show what learners can now do"
+   },
+   {
+    "m": "L1.1",
+    "i": 4,
+    "q": "(Mentor) Why break evaluation data down by learner group?",
+    "a": "To see whether improvement reached all groups and to find hidden gaps"
+   },
+   {
+    "m": "L1.1",
+    "i": 5,
+    "q": "(Distinguished) What does a beacon practitioner do?",
+    "a": "Shares effective practice with other schools and helps them use it"
+   },
+   {
+    "m": "L1.2",
+    "i": 0,
+    "q": "Name four questions a risk assessment asks.",
+    "a": "What could cause harm; who could be harmed; what we already do; what more is needed, by whom, by when"
+   },
+   {
+    "m": "L1.2",
+    "i": 1,
+    "q": "Give three parts of a safe visitor procedure.",
+    "a": "Sign in; badge; accompanied when with learners"
+   },
+   {
+    "m": "L1.2",
+    "i": 2,
+    "q": "Who should a staff member tell about a concern for a child, and when?",
+    "a": "The designated safeguarding lead, the same day"
+   },
+   {
+    "m": "L1.2",
+    "i": 3,
+    "q": "What is the difference between writing an SOP and quality assurance?",
+    "a": "Quality assurance checks that the SOP is actually followed and acts on gaps"
+   },
+   {
+    "m": "L1.2",
+    "i": 4,
+    "q": "(Mentor) Name two sources of evidence for monitoring safety.",
+    "a": "e.g. incident and near-miss log, drill records, visitor log, safety walks"
+   },
+   {
+    "m": "L1.2",
+    "i": 5,
+    "q": "(Distinguished) When should safety policies be reviewed?",
+    "a": "At least yearly and after any serious incident"
+   },
+   {
+    "m": "L1.3",
+    "i": 0,
+    "q": "What is the difference between welfare and wellbeing?",
+    "a": "Welfare is basic needs and conditions; wellbeing is how people feel and function"
+   },
+   {
+    "m": "L1.3",
+    "i": 1,
+    "q": "Name three signs a learner may be struggling.",
+    "a": "e.g. behaviour change, withdrawal, absence, tiredness, hunger, falling work"
+   },
+   {
+    "m": "L1.3",
+    "i": 2,
+    "q": "When does a wellbeing need become a safeguarding concern, and what must happen?",
+    "a": "When there is any sign of harm or risk of harm; report to the DSL the same day"
+   },
+   {
+    "m": "L1.3",
+    "i": 3,
+    "q": "Give two ways to monitor wellbeing formally.",
+    "a": "e.g. surveys, attendance and behaviour records"
+   },
+   {
+    "m": "L1.3",
+    "i": 4,
+    "q": "(Mentor) Name two ways to support staff wellbeing.",
+    "a": "e.g. fair cover rota, recognition, protected time, training"
+   },
+   {
+    "m": "L1.3",
+    "i": 5,
+    "q": "(Distinguished) What data could show whether a wellbeing strategy works?",
+    "a": "e.g. survey trends, attendance, staff absence and turnover"
+   },
+   {
+    "m": "L1.4",
+    "i": 0,
+    "q": "Are high expectations the same as being strict? Explain.",
+    "a": "No. High expectations mean believing everyone can succeed, combined with high support"
+   },
+   {
+    "m": "L1.4",
+    "i": 1,
+    "q": "Give two ways a leader models expectations.",
+    "a": "e.g. punctuality, visiting lessons, keeping promises, respectful language"
+   },
+   {
+    "m": "L1.4",
+    "i": 2,
+    "q": "How do low expectations harm learners?",
+    "a": "Learners get easier work, less attention and fewer chances, so they achieve less"
+   },
+   {
+    "m": "L1.4",
+    "i": 3,
+    "q": "Name two ways to build ownership of standards.",
+    "a": "e.g. involving staff in targets, learner responsibilities, coaching, specific praise"
+   },
+   {
+    "m": "L1.4",
+    "i": 4,
+    "q": "(Mentor) What is the self-reinforcing cycle?",
+    "a": "Visible success raises belief and expectations, which leads to further success"
+   },
+   {
+    "m": "L1.4",
+    "i": 5,
+    "q": "(Distinguished) Why must a culture not depend on one leader?",
+    "a": "It collapses when the leader leaves; systems and distributed leadership sustain it"
+   },
+   {
+    "m": "L1.5",
+    "i": 0,
+    "q": "Name three steps in transparent purchasing.",
+    "a": "e.g. budget approval, three quotations, shared approval, receipts, delivery check, reporting"
+   },
+   {
+    "m": "L1.5",
+    "i": 1,
+    "q": "Give two examples of local teaching materials.",
+    "a": "e.g. bottle tops for counting, cartons for models, seeds and leaves for science"
+   },
+   {
+    "m": "L1.5",
+    "i": 2,
+    "q": "Why is an inventory important?",
+    "a": "It shows what the school has, where it is, and whether anything is lost or unused"
+   },
+   {
+    "m": "L1.5",
+    "i": 3,
+    "q": "Name one simple technology for managing resources.",
+    "a": "e.g. spreadsheet inventory or budget tracker, shared room timetable, messaging to parents"
+   },
+   {
+    "m": "L1.5",
+    "i": 4,
+    "q": "(Mentor) Give two ways to keep good teachers.",
+    "a": "e.g. recognition, development opportunities, fair treatment, mentoring"
+   },
+   {
+    "m": "L1.5",
+    "i": 5,
+    "q": "(Distinguished) What three questions test value for money?",
+    "a": "What did we expect? What did we get? Was there a cheaper or better way?"
+   },
+   {
+    "m": "L1.6",
+    "i": 0,
+    "q": "Name one reflection structure each for staff, learners and parents.",
+    "a": "e.g. staff review slot; learner council or survey; PTA discussion or suggestion box"
+   },
+   {
+    "m": "L1.6",
+    "i": 1,
+    "q": "Why should a leader share their own mistakes?",
+    "a": "It shows reflection is normal and makes it safe for others"
+   },
+   {
+    "m": "L1.6",
+    "i": 2,
+    "q": "Give two ways to build trust for honest feedback.",
+    "a": "e.g. thank critics, never punish honest views, explain decisions, follow through"
+   },
+   {
+    "m": "L1.6",
+    "i": 3,
+    "q": "What do the four letters of SWOT stand for?",
+    "a": "Strengths, Weaknesses, Opportunities, Threats"
+   },
+   {
+    "m": "L1.6",
+    "i": 4,
+    "q": "(Mentor) Which parts of SWOT are internal and which external?",
+    "a": "Strengths and weaknesses are internal; opportunities and threats are external"
+   },
+   {
+    "m": "L1.6",
+    "i": 5,
+    "q": "(Distinguished) What is a \"you said, we did\" report?",
+    "a": "A report showing what stakeholders suggested and what the school changed in response"
+   },
+   {
+    "m": "L1.7",
+    "i": 0,
+    "q": "Name two limitations of generative AI tools.",
+    "a": "e.g. confident mistakes, bias, poor knowledge of local context, privacy risks"
+   },
+   {
+    "m": "L1.7",
+    "i": 1,
+    "q": "What does \"human-in-the-loop\" mean?",
+    "a": "A person checks and takes responsibility for AI output before it is used"
+   },
+   {
+    "m": "L1.7",
+    "i": 2,
+    "q": "Which Nigerian law governs personal data held by schools?",
+    "a": "The Nigeria Data Protection Act 2023"
+   },
+   {
+    "m": "L1.7",
+    "i": 3,
+    "q": "Give three questions for vetting a tool.",
+    "a": "e.g. Does it solve a real problem? Is there evidence? Does it work offline? What data does it collect? Is it age-appropriate and accessible? What does it cost?"
+   },
+   {
+    "m": "L1.7",
+    "i": 4,
+    "q": "(Mentor) Name the four steps of action research.",
+    "a": "Plan, act, observe, reflect"
+   },
+   {
+    "m": "L1.7",
+    "i": 5,
+    "q": "(Distinguished) Name four parts of school AI governance.",
+    "a": "e.g. policy, named lead, approved-tools list, training, learner guidance, data procedures, reporting route, annual review"
+   },
+   {
+    "m": "L1.8",
+    "i": 0,
+    "q": "What is the difference between equity and equality?",
+    "a": "Equality gives everyone the same; equity gives each person what they need to succeed"
+   },
+   {
+    "m": "L1.8",
+    "i": 1,
+    "q": "Name the 2018 Nigerian law on disability inclusion.",
+    "a": "The Discrimination Against Persons with Disabilities (Prohibition) Act 2018"
+   },
+   {
+    "m": "L1.8",
+    "i": 2,
+    "q": "Give two ways to make a selection process fair.",
+    "a": "e.g. open advertising, published criteria, a diverse panel"
+   },
+   {
+    "m": "L1.8",
+    "i": 3,
+    "q": "Name two ways to build diversity into school life.",
+    "a": "e.g. varied examples and role models, mixed groups, accessible clubs, respectful celebrations"
+   },
+   {
+    "m": "L1.8",
+    "i": 4,
+    "q": "(Mentor) Why break results down by group?",
+    "a": "To find hidden gaps and act on them"
+   },
+   {
+    "m": "L1.8",
+    "i": 5,
+    "q": "(Distinguished) What is a variation analysis?",
+    "a": "A comparison of external results across learner groups and years to check every group's progress"
+   }
+  ],
+  "L-D2": [
+   {
+    "m": "L2.1",
+    "i": 0,
+    "q": "Name three well-evidenced teaching practices.",
+    "a": "e.g. clear explanation and modelling, checking understanding, retrieval practice, specific feedback"
+   },
+   {
+    "m": "L2.1",
+    "i": 1,
+    "q": "Why use several sources to monitor teaching?",
+    "a": "One observation can mislead; several sources give a fairer, fuller picture"
+   },
+   {
+    "m": "L2.1",
+    "i": 2,
+    "q": "What is the purpose of peer observation?",
+    "a": "Teachers learn from each other without judgement"
+   },
+   {
+    "m": "L2.1",
+    "i": 3,
+    "q": "List the steps of a coaching cycle.",
+    "a": "Observe, precise praise, question, agree one action step, practise, follow up"
+   },
+   {
+    "m": "L2.1",
+    "i": 4,
+    "q": "(Mentor) Why should the teacher name the action step?",
+    "a": "Ownership makes the change more likely to happen"
+   },
+   {
+    "m": "L2.1",
+    "i": 5,
+    "q": "(Distinguished) Give two ways to distribute leadership of learning.",
+    "a": "e.g. heads of department leading subjects, lead teachers training others, learner feedback"
+   },
+   {
+    "m": "L2.2",
+    "i": 0,
+    "q": "Name the three modes of differentiation.",
+    "a": "Support, task, outcome"
+   },
+   {
+    "m": "L2.2",
+    "i": 1,
+    "q": "Does differentiation mean separate lesson plans for each learner?",
+    "a": "No; it is built into one well-planned lesson"
+   },
+   {
+    "m": "L2.2",
+    "i": 2,
+    "q": "Give one way to differentiate by task in a large class.",
+    "a": "e.g. \"must, should, could\" questions; core task plus extension"
+   },
+   {
+    "m": "L2.2",
+    "i": 3,
+    "q": "How does formative assessment help differentiation?",
+    "a": "It shows who needs support and who is ready for challenge"
+   },
+   {
+    "m": "L2.2",
+    "i": 4,
+    "q": "(Mentor) What does a variation analysis of progress show?",
+    "a": "Where differentiation is weaker, by class or group"
+   },
+   {
+    "m": "L2.2",
+    "i": 5,
+    "q": "(Distinguished) Give one risk of setting and how to reduce it.",
+    "a": "Low expectations for lower sets; keep groups flexible and assign strong teachers"
+   },
+   {
+    "m": "L2.3",
+    "i": 0,
+    "q": "Name three types of barrier to learning.",
+    "a": "e.g. physical, teaching-related, attitudinal, social"
+   },
+   {
+    "m": "L2.3",
+    "i": 1,
+    "q": "What should a teacher do when they notice a possible barrier?",
+    "a": "Make an immediate adjustment, record it, and refer to the coordinator; do not diagnose"
+   },
+   {
+    "m": "L2.3",
+    "i": 2,
+    "q": "List four parts of an IEP.",
+    "a": "Strengths, targets, support, who gives it, review date (any four)"
+   },
+   {
+    "m": "L2.3",
+    "i": 3,
+    "q": "Name the 2018 Act on disability rights in Nigeria.",
+    "a": "The Discrimination Against Persons with Disabilities (Prohibition) Act 2018"
+   },
+   {
+    "m": "L2.3",
+    "i": 4,
+    "q": "(Mentor) Give two ways to make teaching more inclusive.",
+    "a": "e.g. visual, spoken and practical methods together; accessible seating; buddies"
+   },
+   {
+    "m": "L2.3",
+    "i": 5,
+    "q": "(Distinguished) Why analyse results by birth month?",
+    "a": "The youngest in a year group may be judged less able when they are simply younger"
+   },
+   {
+    "m": "L2.4",
+    "i": 0,
+    "q": "What is the difference between summative and formative assessment?",
+    "a": "Summative measures learning at a point in time; formative finds out what learners know now to adjust teaching"
+   },
+   {
+    "m": "L2.4",
+    "i": 1,
+    "q": "Name three ways to protect assessment integrity.",
+    "a": "e.g. secure papers, invigilation, marking schemes, moderation, no CA inflation"
+   },
+   {
+    "m": "L2.4",
+    "i": 2,
+    "q": "What makes feedback high-quality?",
+    "a": "Timely, specific, linked to the goal, with a next step the learner acts on"
+   },
+   {
+    "m": "L2.4",
+    "i": 3,
+    "q": "What is dynamic assessment?",
+    "a": "Test, teach a short step, retest, to see what a learner can do with help"
+   },
+   {
+    "m": "L2.4",
+    "i": 4,
+    "q": "(Mentor) Why track data across the term?",
+    "a": "To spot falling or low scores early and intervene"
+   },
+   {
+    "m": "L2.4",
+    "i": 5,
+    "q": "(Distinguished) What is metacognition?",
+    "a": "Learners thinking about and managing their own learning"
+   },
+   {
+    "m": "L2.5",
+    "i": 0,
+    "q": "When should unexplained absence be followed up?",
+    "a": "The same or next day"
+   },
+   {
+    "m": "L2.5",
+    "i": 1,
+    "q": "Give three common reasons learners miss school.",
+    "a": "e.g. cost, distance, chores, fear of punishment or bullying, feeling behind"
+   },
+   {
+    "m": "L2.5",
+    "i": 2,
+    "q": "When might persistent absence be a safeguarding concern?",
+    "a": "When it may signal harm such as child labour, early marriage, neglect or abuse"
+   },
+   {
+    "m": "L2.5",
+    "i": 3,
+    "q": "What is learner voice?",
+    "a": "Learners' views genuinely influencing school decisions"
+   },
+   {
+    "m": "L2.5",
+    "i": 4,
+    "q": "(Mentor) Name two community partners for attendance.",
+    "a": "e.g. SBMC, PTA, traditional and religious leaders, women's associations"
+   },
+   {
+    "m": "L2.5",
+    "i": 5,
+    "q": "(Distinguished) What data shows sustained participation?",
+    "a": "Attendance, completion and transition over several years"
+   },
+   {
+    "m": "L2.6",
+    "i": 0,
+    "q": "Which body develops Nigeria's basic and senior secondary curricula?",
+    "a": "NERDC (Nigerian Educational Research and Development Council)"
+   },
+   {
+    "m": "L2.6",
+    "i": 1,
+    "q": "Name two low-cost technologies that enhance learning.",
+    "a": "e.g. a phone playing recordings, radio lessons, offline platforms on tablets"
+   },
+   {
+    "m": "L2.6",
+    "i": 2,
+    "q": "Give two examples of SDG-linked co-curricular activities.",
+    "a": "e.g. climate action club, clean-water project, gender-equality campaign"
+   },
+   {
+    "m": "L2.6",
+    "i": 3,
+    "q": "What is a cross-curricular project?",
+    "a": "A project that combines learning from several subjects around one theme"
+   },
+   {
+    "m": "L2.6",
+    "i": 4,
+    "q": "(Mentor) Give one way technology supports collaboration between schools.",
+    "a": "e.g. video exchanges, shared online projects, competitions"
+   },
+   {
+    "m": "L2.6",
+    "i": 5,
+    "q": "(Distinguished) What evidence shows that a curriculum innovation works?",
+    "a": "Attendance, engagement and outcome data over time"
+   },
+   {
+    "m": "L2.7",
+    "i": 0,
+    "q": "Name three motivators within a leader's control.",
+    "a": "e.g. recognition, trust, growth opportunities, fair workload, clear goals"
+   },
+   {
+    "m": "L2.7",
+    "i": 1,
+    "q": "What are the stages of an appraisal cycle?",
+    "a": "Agree targets, mid-year review, end-of-year review with evidence"
+   },
+   {
+    "m": "L2.7",
+    "i": 2,
+    "q": "What should a leader do first when a teacher underperforms?",
+    "a": "Understand the cause privately"
+   },
+   {
+    "m": "L2.7",
+    "i": 3,
+    "q": "List three parts of a support plan.",
+    "a": "Clear expectations, targets, support, time frame, reviews, written record (any three)"
+   },
+   {
+    "m": "L2.7",
+    "i": 4,
+    "q": "(Mentor) When is a formal capability procedure used?",
+    "a": "When support over a fair period has not led to improvement"
+   },
+   {
+    "m": "L2.7",
+    "i": 5,
+    "q": "(Distinguished) What is distributed leadership?",
+    "a": "Sharing leadership by developing others and giving them real responsibility"
+   },
+   {
+    "m": "L2.8",
+    "i": 0,
+    "q": "What is a professional learning community?",
+    "a": "A small group of teachers meeting regularly to improve learners' learning"
+   },
+   {
+    "m": "L2.8",
+    "i": 1,
+    "q": "Name the steps of a PLC cycle.",
+    "a": "Identify, plan, teach and observe, review, refine"
+   },
+   {
+    "m": "L2.8",
+    "i": 2,
+    "q": "Give three safeguarding rules for online learning groups.",
+    "a": "e.g. approved platform, two staff administrators, learning use only, no private one-to-one messages, parental consent"
+   },
+   {
+    "m": "L2.8",
+    "i": 3,
+    "q": "What should a teacher do if a learner raises a personal concern in a group?",
+    "a": "Report to the DSL the same day; do not investigate"
+   },
+   {
+    "m": "L2.8",
+    "i": 4,
+    "q": "(Mentor) Name two forms of collaboration between schools.",
+    "a": "e.g. subject clusters, cross-school moderation, shared training, mentoring partnerships"
+   },
+   {
+    "m": "L2.8",
+    "i": 5,
+    "q": "(Distinguished) How can you show collaboration adds value?",
+    "a": "Compare learner outcomes before and after, or between participating and non-participating groups"
+   },
+   {
+    "m": "L2.9",
+    "i": 0,
+    "q": "Name four features of a conducive learning environment.",
+    "a": "e.g. safe, clean, well lit, ventilated, enough seating, water, separate toilets, accessible"
+   },
+   {
+    "m": "L2.9",
+    "i": 1,
+    "q": "What four items should a maintenance log record?",
+    "a": "Fault, date reported, action, date fixed"
+   },
+   {
+    "m": "L2.9",
+    "i": 2,
+    "q": "How should facilities be allocated?",
+    "a": "According to school improvement plan priorities and a fair timetable"
+   },
+   {
+    "m": "L2.9",
+    "i": 3,
+    "q": "Give two ways communities can help with facilities.",
+    "a": "e.g. labour, furniture, borehole maintenance, donations"
+   },
+   {
+    "m": "L2.9",
+    "i": 4,
+    "q": "(Mentor) What safeguards apply when learners use community spaces?",
+    "a": "Supervision, consent, vetted adults, safe transport"
+   },
+   {
+    "m": "L2.9",
+    "i": 5,
+    "q": "(Distinguished) How can you show a facility improved outcomes?",
+    "a": "Compare data before and after, check other factors, gather views"
+   },
+   {
+    "m": "L2.10",
+    "i": 0,
+    "q": "What is the purpose of baseline testing?",
+    "a": "To identify needs early and measure later progress from the starting point"
+   },
+   {
+    "m": "L2.10",
+    "i": 1,
+    "q": "What is the difference between internal and external QA?",
+    "a": "Internal is led by the school itself; external comes from inspectorates, SUBEB, ministries or proprietors"
+   },
+   {
+    "m": "L2.10",
+    "i": 2,
+    "q": "What does a value-added analysis measure?",
+    "a": "Progress from learners' starting points"
+   },
+   {
+    "m": "L2.10",
+    "i": 3,
+    "q": "What does an item analysis show?",
+    "a": "Which questions or topics learners got wrong most often"
+   },
+   {
+    "m": "L2.10",
+    "i": 4,
+    "q": "(Mentor) List four steps of an SSE cycle.",
+    "a": "Agree framework, gather evidence, make judgements, agree priorities and plan"
+   },
+   {
+    "m": "L2.10",
+    "i": 5,
+    "q": "(Distinguished) Why delegate QA to heads of department?",
+    "a": "It builds ownership and capacity, and lets the leader focus on strategy"
+   }
+  ],
+  "L-D3": [
+   {
+    "m": "L3.1",
+    "i": 0,
+    "q": "What four things should good delegation state?",
+    "a": "What is expected, by when, what authority, and how progress is checked"
+   },
+   {
+    "m": "L3.1",
+    "i": 1,
+    "q": "Why must every duty have a deputy?",
+    "a": "So the duty is still covered when the main person is absent"
+   },
+   {
+    "m": "L3.1",
+    "i": 2,
+    "q": "Name three features of fair accountability.",
+    "a": "Clear written expectations, consistency, records, right to respond, following procedures"
+   },
+   {
+    "m": "L3.1",
+    "i": 3,
+    "q": "How often should staff attendance be reviewed?",
+    "a": "Recorded daily and reviewed at least weekly"
+   },
+   {
+    "m": "L3.1",
+    "i": 4,
+    "q": "(Mentor) Give one way technology can streamline administration.",
+    "a": "e.g. shared attendance spreadsheet, digital duty rota, staff messaging group"
+   },
+   {
+    "m": "L3.1",
+    "i": 5,
+    "q": "(Distinguished) Why should leaders protect time for teaching and learning?",
+    "a": "Because improving teaching and learning is the leader's most important job"
+   },
+   {
+    "m": "L3.2",
+    "i": 0,
+    "q": "What is the difference between a strategic plan and an operational plan?",
+    "a": "Strategic: 3–5 years, direction and priorities. Operational: one year, specific activities"
+   },
+   {
+    "m": "L3.2",
+    "i": 1,
+    "q": "Name five parts of an operational plan.",
+    "a": "Priority, activity, lead, timeline, resources, target, monitoring (any five)"
+   },
+   {
+    "m": "L3.2",
+    "i": 2,
+    "q": "Why build the plan with staff and stakeholders?",
+    "a": "They know what is realistic and can support delivery"
+   },
+   {
+    "m": "L3.2",
+    "i": 3,
+    "q": "What does \"objective judgement\" of outcomes mean?",
+    "a": "Judging with data against baseline and targets, not impressions"
+   },
+   {
+    "m": "L3.2",
+    "i": 4,
+    "q": "(Mentor) When and how should the plan be revised?",
+    "a": "At least mid-year, using SWOT and the strategic plan"
+   },
+   {
+    "m": "L3.2",
+    "i": 5,
+    "q": "(Distinguished) Give two ways to build stakeholder commitment.",
+    "a": "e.g. genuine consultation, sharing progress, celebrating contributions"
+   },
+   {
+    "m": "L3.3",
+    "i": 0,
+    "q": "Name three national laws or policies that school policies should follow.",
+    "a": "e.g. National Policy on Education, UBE Act 2004, Child Rights Act 2003, NDPA 2023, Safe Schools policy"
+   },
+   {
+    "m": "L3.3",
+    "i": 1,
+    "q": "What should every school policy include?",
+    "a": "The national or state policy it follows, its purpose, procedures and roles, and a review date"
+   },
+   {
+    "m": "L3.3",
+    "i": 2,
+    "q": "Name four questions in a compliance audit.",
+    "a": "Does it exist? Is it current? Do staff know it? Does practice match?"
+   },
+   {
+    "m": "L3.3",
+    "i": 3,
+    "q": "Why explain the reasons behind policies?",
+    "a": "Staff apply policies better when they understand them"
+   },
+   {
+    "m": "L3.3",
+    "i": 4,
+    "q": "(Mentor) Give two ways to build consistent application.",
+    "a": "Induction, refreshers, monitoring, fair follow-up"
+   },
+   {
+    "m": "L3.3",
+    "i": 5,
+    "q": "(Distinguished) How can school leaders influence state policy?",
+    "a": "Respond to consultations, join committees, share evidence"
+   },
+   {
+    "m": "L3.4",
+    "i": 0,
+    "q": "Name three causes of children being out of school in Nigeria.",
+    "a": "e.g. poverty and costs, distance, insecurity, child labour, early marriage, displacement, disability"
+   },
+   {
+    "m": "L3.4",
+    "i": 1,
+    "q": "Should a public basic school refuse a child without a birth certificate?",
+    "a": "No; admit the child and help the family obtain one"
+   },
+   {
+    "m": "L3.4",
+    "i": 2,
+    "q": "What does \"proportionate\" data collection mean?",
+    "a": "Collecting only what is needed, with authorisation, for a clear purpose"
+   },
+   {
+    "m": "L3.4",
+    "i": 3,
+    "q": "What should staff do if a returner discloses a risk of child labour?",
+    "a": "Listen, not promise secrecy, record, and tell the DSL the same day"
+   },
+   {
+    "m": "L3.4",
+    "i": 4,
+    "q": "(Mentor) What is a sector benchmark?",
+    "a": "A comparison figure such as the LGA or state average"
+   },
+   {
+    "m": "L3.4",
+    "i": 5,
+    "q": "(Distinguished) Name two ways to share best practice.",
+    "a": "e.g. cluster meetings, LGEA forums, case studies"
+   },
+   {
+    "m": "L3.5",
+    "i": 0,
+    "q": "Name four basic financial records a school should keep.",
+    "a": "Cash book or ledger, receipts and invoices, approvals, bank statements and reconciliations"
+   },
+   {
+    "m": "L3.5",
+    "i": 1,
+    "q": "Why should school money never go through personal accounts?",
+    "a": "It breaks accountability and makes misuse possible and hard to detect"
+   },
+   {
+    "m": "L3.5",
+    "i": 2,
+    "q": "What should a termly financial report include?",
+    "a": "Income, spending by priority, balance, and what spending achieved"
+   },
+   {
+    "m": "L3.5",
+    "i": 3,
+    "q": "What is a conflict of interest, and what should a leader do?",
+    "a": "A personal interest in a decision; declare it and step out of the decision"
+   },
+   {
+    "m": "L3.5",
+    "i": 4,
+    "q": "(Mentor) Give two ways to save money with partners.",
+    "a": "e.g. bulk buying with other schools, community labour, energy savings"
+   },
+   {
+    "m": "L3.5",
+    "i": 5,
+    "q": "(Distinguished) Name two rules for ethical income generation.",
+    "a": "Within government rules; never exploit learners; keep safety and safeguarding; transparent accounts"
+   },
+   {
+    "m": "L3.6",
+    "i": 0,
+    "q": "What three questions test a resource request?",
+    "a": "Does it help a priority? Is it the most effective use? Is there a cheaper way?"
+   },
+   {
+    "m": "L3.6",
+    "i": 1,
+    "q": "Which federal law governs public procurement in Nigeria?",
+    "a": "The Public Procurement Act 2007 (with state procurement laws)"
+   },
+   {
+    "m": "L3.6",
+    "i": 2,
+    "q": "Why must purchases not be split?",
+    "a": "Splitting to avoid thresholds breaks procurement rules and hides spending"
+   },
+   {
+    "m": "L3.6",
+    "i": 3,
+    "q": "Name four criteria for ranking needs.",
+    "a": "Impact on learning, number of learners, urgency or safety, cost"
+   },
+   {
+    "m": "L3.6",
+    "i": 4,
+    "q": "(Mentor) Name three safeguarding rules for school social media.",
+    "a": "Consent for images, no personal details or locations, approved staff manage accounts, dignity respected"
+   },
+   {
+    "m": "L3.6",
+    "i": 5,
+    "q": "(Distinguished) What shows a school models good allocation?",
+    "a": "Major spending traceable to priorities, with measured impact"
+   }
+  ],
+  "L-D4": [
+   {
+    "m": "L4.1",
+    "i": 0,
+    "q": "What does \"two-way\" communication with parents mean?",
+    "a": "The school listens to parents as well as informing them"
+   },
+   {
+    "m": "L4.1",
+    "i": 1,
+    "q": "Name three channels that reach parents with limited literacy.",
+    "a": "e.g. voice notes, phone calls, community and religious announcements, meetings in local languages"
+   },
+   {
+    "m": "L4.1",
+    "i": 2,
+    "q": "Give one way a parent who did not attend school can support learning.",
+    "a": "e.g. ask the child to explain what they learned; give homework time and place"
+   },
+   {
+    "m": "L4.1",
+    "i": 3,
+    "q": "Why hold meetings outside school?",
+    "a": "To reach parents limited by work, distance, cost or confidence"
+   },
+   {
+    "m": "L4.1",
+    "i": 4,
+    "q": "(Mentor) What should a difficult conversation with a parent include?",
+    "a": "A positive start, specific evidence, listening, one agreed action"
+   },
+   {
+    "m": "L4.1",
+    "i": 5,
+    "q": "(Distinguished) How can a school show its partnerships work?",
+    "a": "Parent participation across groups, survey results, and improved learner outcomes"
+   },
+   {
+    "m": "L4.2",
+    "i": 0,
+    "q": "What is the difference between primary and secondary data?",
+    "a": "Primary is collected by the school; secondary already exists (census, reports)"
+   },
+   {
+    "m": "L4.2",
+    "i": 1,
+    "q": "Give two ways a school can respond to community needs through teaching.",
+    "a": "e.g. relevant examples, timing of homework, home learning packs"
+   },
+   {
+    "m": "L4.2",
+    "i": 2,
+    "q": "What makes a community contribution ethical?",
+    "a": "Written agreement, no pressure on poor families, transparent use"
+   },
+   {
+    "m": "L4.2",
+    "i": 3,
+    "q": "Name three parts of a sound needs analysis.",
+    "a": "Several sources, needs vs wants, ranking by impact and feasibility, link to strategic plan, agreed measures"
+   },
+   {
+    "m": "L4.2",
+    "i": 4,
+    "q": "(Mentor) What is a reciprocal relationship?",
+    "a": "Both school and community give and receive"
+   },
+   {
+    "m": "L4.2",
+    "i": 5,
+    "q": "(Distinguished) Name four safeguards for community volunteers.",
+    "a": "Vetting, supervision, code-of-conduct briefing, reporting route, parental consent"
+   },
+   {
+    "m": "L4.3",
+    "i": 0,
+    "q": "Name four types of stakeholders a school works with.",
+    "a": "e.g. education authorities, SBMC/PTA, traditional leaders, health and security agencies, NGOs"
+   },
+   {
+    "m": "L4.3",
+    "i": 1,
+    "q": "What should a stakeholder map include?",
+    "a": "Contact, what they offer, what they need, communication frequency"
+   },
+   {
+    "m": "L4.3",
+    "i": 2,
+    "q": "Name four parts of communicating a school need.",
+    "a": "What is needed, why, what has been tried, what is asked"
+   },
+   {
+    "m": "L4.3",
+    "i": 3,
+    "q": "Give three steps to resolve a stakeholder conflict.",
+    "a": "Listen to all sides, focus on common interest, use a trusted mediator, record agreement, escalate if needed"
+   },
+   {
+    "m": "L4.3",
+    "i": 4,
+    "q": "(Mentor) What makes a strong partnership?",
+    "a": "Shared goals, clear roles, written agreement, regular review, transparent reporting"
+   },
+   {
+    "m": "L4.3",
+    "i": 5,
+    "q": "(Distinguished) Why build safety partnerships before a crisis?",
+    "a": "So contacts and plans are ready and trusted when needed"
+   },
+   {
+    "m": "L4.4",
+    "i": 0,
+    "q": "Give two ways a school can reduce negative effects on its community.",
+    "a": "e.g. safe traffic arrangements, waste management, fair dealing"
+   },
+   {
+    "m": "L4.4",
+    "i": 1,
+    "q": "Name three conditions for safe community projects with learners.",
+    "a": "Safe, age-appropriate, supervised, voluntary, consent, not a substitute for paid labour"
+   },
+   {
+    "m": "L4.4",
+    "i": 2,
+    "q": "List four conditions for community use of school facilities.",
+    "a": "Approval, written agreement, responsible adult, vetting and supervision, conduct rules, property care, school contact"
+   },
+   {
+    "m": "L4.4",
+    "i": 3,
+    "q": "Why should no adult be alone with a child in community activities?",
+    "a": "To protect children and adults"
+   },
+   {
+    "m": "L4.4",
+    "i": 4,
+    "q": "(Mentor) Which state agency often supports adult literacy?",
+    "a": "The State Agency for Mass Education"
+   },
+   {
+    "m": "L4.4",
+    "i": 5,
+    "q": "(Distinguished) What should a model school share?",
+    "a": "Agreements, safeguarding rules, programme designs and lessons learned"
+   }
+  ],
+  "L-D5": [
+   {
+    "m": "L5.1",
+    "i": 0,
+    "q": "What qualification does TRCN expect of a Beginner leader?",
+    "a": "A B.Ed. or a first degree with a PGDE, plus TRCN registration and role approval"
+   },
+   {
+    "m": "L5.1",
+    "i": 1,
+    "q": "Name four steps of safer recruitment.",
+    "a": "Clear criteria, fair advertising, interview with safeguarding questions, verification, references, work history, records"
+   },
+   {
+    "m": "L5.1",
+    "i": 2,
+    "q": "Why must employment gaps be explained?",
+    "a": "They may hide problems relevant to suitability to work with children"
+   },
+   {
+    "m": "L5.1",
+    "i": 3,
+    "q": "Should someone start work before checks are complete?",
+    "a": "No; if unavoidable, only under supervision until checks are done"
+   },
+   {
+    "m": "L5.1",
+    "i": 4,
+    "q": "(Mentor) Name three parts of an inclusive induction.",
+    "a": "Values, safeguarding, code of conduct, policies, a mentor, reasonable adjustments"
+   },
+   {
+    "m": "L5.1",
+    "i": 5,
+    "q": "What should a leader do if a reference raises a safeguarding concern?",
+    "a": "Not appoint, record securely, follow safeguarding procedures and seek advice on informing the appropriate authority"
+   },
+   {
+    "m": "L5.2",
+    "i": 0,
+    "q": "How can a leader use the standards for self-assessment?",
+    "a": "Rate each standard by stage with evidence and choose goals"
+   },
+   {
+    "m": "L5.2",
+    "i": 1,
+    "q": "Name three features of effective professional development.",
+    "a": "Matched to needs, practical, sustained, followed up"
+   },
+   {
+    "m": "L5.2",
+    "i": 2,
+    "q": "Give two ways to mentor staff toward progression.",
+    "a": "Discuss goals, give stretch tasks, support applications"
+   },
+   {
+    "m": "L5.2",
+    "i": 3,
+    "q": "What are the three links in an impact chain?",
+    "a": "Learning → changed practice → outcomes"
+   },
+   {
+    "m": "L5.2",
+    "i": 4,
+    "q": "(Distinguished) What is a peer review?",
+    "a": "A structured visit where leaders examine an agreed aspect of each other's school and give feedback"
+   },
+   {
+    "m": "L5.2",
+    "i": 5,
+    "q": "Why include non-teaching staff in development?",
+    "a": "They affect learners' safety and experience, e.g. through safeguarding"
+   },
+   {
+    "m": "L5.3",
+    "i": 0,
+    "q": "Name three expectations of the TRCN Code of Conduct.",
+    "a": "e.g. integrity, fairness, confidentiality, respect, diligence, not exploiting position"
+   },
+   {
+    "m": "L5.3",
+    "i": 1,
+    "q": "How should a low-level concern be handled?",
+    "a": "Private conversation, clear expectation, follow-up"
+   },
+   {
+    "m": "L5.3",
+    "i": 2,
+    "q": "What must happen when there is a concern that a staff member may harm a child?",
+    "a": "Follow safeguarding procedure immediately: DSL, protect child, refer to employer and authorities; do not investigate yourself"
+   },
+   {
+    "m": "L5.3",
+    "i": 3,
+    "q": "What is emotional intelligence?",
+    "a": "Recognising and managing your own emotions, empathy, and handling relationships well"
+   },
+   {
+    "m": "L5.3",
+    "i": 4,
+    "q": "(Mentor) What is cognitive flexibility in conflict?",
+    "a": "Seeing several perspectives and finding solutions that respect everyone's interests"
+   },
+   {
+    "m": "L5.3",
+    "i": 5,
+    "q": "Why should staff not privately message learners?",
+    "a": "It blurs boundaries and can enable or appear as grooming; use approved school channels"
+   },
+   {
+    "m": "L5.4",
+    "i": 0,
+    "q": "Give two examples of low-cost EdTech.",
+    "a": "e.g. radio, recorded audio on a phone, messaging, offline platforms"
+   },
+   {
+    "m": "L5.4",
+    "i": 1,
+    "q": "Name three things to check before buying technology.",
+    "a": "The learning need, users' views, existing equipment, power, connectivity, maintenance, training, data protection"
+   },
+   {
+    "m": "L5.4",
+    "i": 2,
+    "q": "What is an assistive technology? Give an example.",
+    "a": "Technology that helps learners with disabilities access learning, e.g. screen reader, magnifier, hearing device"
+   },
+   {
+    "m": "L5.4",
+    "i": 3,
+    "q": "What makes EdTech training effective?",
+    "a": "One tool, one purpose, hands-on practice, follow-up in lessons"
+   },
+   {
+    "m": "L5.4",
+    "i": 4,
+    "q": "(Mentor) Who are early adopters, and how can they help?",
+    "a": "Staff who take up new tools quickly; they can model and train colleagues"
+   },
+   {
+    "m": "L5.4",
+    "i": 5,
+    "q": "Why are locally sourced teaching aids still important?",
+    "a": "They are cheap, available, effective and do not depend on power or connectivity"
+   },
+   {
+    "m": "L5.5",
+    "i": 0,
+    "q": "Which body registers and licenses teachers in Nigeria?",
+    "a": "The Teachers Registration Council of Nigeria (TRCN)"
+   },
+   {
+    "m": "L5.5",
+    "i": 1,
+    "q": "Name two professional associations school leaders can join.",
+    "a": "e.g. NUT, ANCOPSS, head teachers' associations, STAN, private school associations"
+   },
+   {
+    "m": "L5.5",
+    "i": 2,
+    "q": "Name three features of a purposeful school visit.",
+    "a": "Clear focus, prepared questions, observation and conversations, notes, action plan, return visit"
+   },
+   {
+    "m": "L5.5",
+    "i": 3,
+    "q": "Why share failures in a network?",
+    "a": "It builds trust, models reflection and helps others avoid mistakes"
+   },
+   {
+    "m": "L5.5",
+    "i": 4,
+    "q": "(Mentor) Give one example of bridge-building between groups of leaders.",
+    "a": "e.g. a forum bringing public and private, or rural and urban, leaders together"
+   },
+   {
+    "m": "L5.5",
+    "i": 5,
+    "q": "(Distinguished) Name four features of an effective network.",
+    "a": "Shared purpose, clear roles, regular useful meetings, shared resources, agreed ways of working, evaluation"
+   }
+  ]
+ },
+ "completionRules": {
+  "source": "TRCN MCPD portal (mcpd.trcn.gov.ng), accredited provider course rules, 2026",
+  "moduleAssessmentPass": 70,
+  "finalAssessmentQuestions": 30,
+  "finalAssessmentPass": 70,
+  "reflectionJournalMinWords": 250,
+  "evaluationSurvey": true
+ },
  "formula": {
   "source": "TRCN, Professional Standards for Nigerian Teachers, section 7.4",
-  "rule": "1 credit unit = 1 hour of qualitative training (e.g. 4 days x 7 hours = 28 credit units)",
+  "rule": "1 PCU credit point = 1 hour of qualitative training (TRCN: 4 days x 7 hours = 28 credit units; TRCN MCPD portal: 10 hours of content = 10 PCU)",
   "studyWordsPerMinute": 100,
   "quizMinutesPerQuestion": 3,
   "videoFactor": 2
  },
  "mcpdRequirement": {
-  "source": "TRCN, Professional Standards for Nigerian Teachers, Table 1",
+  "source": "TRCN, Professional Standards for Nigerian Teachers, Table 1 (last minimum TRCN has published); licences are renewed every 3 years on evidence of MCPD (TRCN Registrar, Nov 2026)",
   "periodYears": 3,
   "minimum": 130,
   "categories": [

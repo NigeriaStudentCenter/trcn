@@ -61,12 +61,14 @@ def add(total, part):
 
 
 REQS = {}  # module id -> what "done" means, mirrored from assets/js/store.js status()
+QUIZ = {}  # module id -> [{q, a}] knowledge-check items: the bank for the final assessment
 
 
 def standards(path, course, prefix, label):
     d = json.loads((ROOT / "content" / path).read_text(encoding="utf-8"))
     for mid, m in d["modules"].items():
         REQS[mid] = {"acts": [[a["code"], a["stage"]] for a in m.get("activities", [])], "quiz": len(m.get("quiz", []))}
+        QUIZ[mid] = [{"q": x["q"], "a": x["a"]} for x in m.get("quiz", [])]
     out = []
     for dom in d["domains"]:
         ids = [m["id"] for m in dom["modules"] if m["id"] in d["modules"]]
@@ -84,6 +86,7 @@ def standards(path, course, prefix, label):
             "category": "SHORT_TERM",
             "deliveryMode": "SELF_PACED",
             "needsSignoff": False,
+            "finalAssessment": True,
         })
     return out
 
@@ -102,6 +105,7 @@ def ske():
         "category": "MEDIUM_TERM",
         "deliveryMode": "SELF_PACED",
         "needsSignoff": True,
+        "finalAssessment": False,   # SKE uses its three checkpoints and tutor sign-off instead
     } for code, name in strands]
 
 
@@ -109,11 +113,15 @@ def main():
     progs = (standards("modules.json", "teaching", "T", "Teaching Standards")
              + standards("leadership.json", "leadership", "L", "School Leadership Standards")
              + ske())
-    out = {"edition": "2026", "programmes": progs, "requirements": REQS,
+    banks = {p["id"]: [{"m": mid, "i": i, **qa} for mid in p["modules"] for i, qa in enumerate(QUIZ.get(mid, []))] for p in progs if p.get("finalAssessment")}
+    out = {"edition": "2026", "programmes": progs, "requirements": REQS, "assessmentBanks": banks,
+           "completionRules": {"source": "TRCN MCPD portal (mcpd.trcn.gov.ng), accredited provider course rules, 2026",
+                               "moduleAssessmentPass": 70, "finalAssessmentQuestions": 30, "finalAssessmentPass": 70,
+                               "reflectionJournalMinWords": 250, "evaluationSurvey": True},
            "formula": {"source": "TRCN, Professional Standards for Nigerian Teachers, section 7.4",
-                       "rule": "1 credit unit = 1 hour of qualitative training (e.g. 4 days x 7 hours = 28 credit units)",
+                       "rule": "1 PCU credit point = 1 hour of qualitative training (TRCN: 4 days x 7 hours = 28 credit units; TRCN MCPD portal: 10 hours of content = 10 PCU)",
                        "studyWordsPerMinute": STUDY_WPM, "quizMinutesPerQuestion": QUIZ_MIN, "videoFactor": 2},
-           "mcpdRequirement": {"source": "TRCN, Professional Standards for Nigerian Teachers, Table 1", "periodYears": 3, "minimum": 130,
+           "mcpdRequirement": {"source": "TRCN, Professional Standards for Nigerian Teachers, Table 1 (last minimum TRCN has published); licences are renewed every 3 years on evidence of MCPD (TRCN Registrar, Nov 2026)", "periodYears": 3, "minimum": 130,
                                "categories": [
                                    {"id": "TRCN_WORKSHOPS", "name": "TRCN capacity building: Workshops & Roundtables", "Primary": 50, "Secondary": 50, "Tertiary": 30},
                                    {"id": "ANNUAL_CONFERENCE", "name": "Annual Conference of Registered Teachers", "Primary": 30, "Secondary": 30, "Tertiary": 50},

@@ -16,7 +16,7 @@
 //  MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET   for Microsoft 365 (Graph Mail.Send)
 //  RESEND_API_KEY     for Resend
 //  TRCN_SUBMIT_URL, TRCN_SUBMIT_KEY   optional: only if TRCN gives you an API for submitting completions
-//  DEV_SHOW_CODE      "true" only for local testing (returns the sign-in code in the response)
+//  DEV_SHOW_CODE, MOCK_GRADER   "true" only for local testing
 
 // ======================================================================
 // Online Tutor (unchanged behaviour)
@@ -154,6 +154,9 @@ const SCHEMA = [
   `CREATE UNIQUE INDEX IF NOT EXISTS cert_user_prog ON certificates (user_id, programme_id) WHERE revoked_at IS NULL`,
   `CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, actor TEXT, action TEXT, detail TEXT)`,
   `CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, count INTEGER, window_start INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, user_id TEXT, programme_id TEXT, questions TEXT, started_at TEXT, expires_at INTEGER, submitted_at TEXT, score INTEGER, details TEXT)`,
+  `CREATE TABLE IF NOT EXISTS reflections (user_id TEXT, programme_id TEXT, text TEXT, words INTEGER, updated_at TEXT, PRIMARY KEY (user_id, programme_id))`,
+  `CREATE TABLE IF NOT EXISTS evaluations (user_id TEXT, programme_id TEXT, ratings TEXT, comment TEXT, created_at TEXT, PRIMARY KEY (user_id, programme_id))`,
   `CREATE TABLE IF NOT EXISTS mcpd_log (id TEXT PRIMARY KEY, user_id TEXT, title TEXT, category TEXT, provider TEXT, activity_date TEXT, hours REAL, evidence TEXT, created_at TEXT)`
 ];
 const MIGRATIONS = [`ALTER TABLE users ADD COLUMN level TEXT`];
@@ -172,7 +175,7 @@ async function ensureSchema(env) {
 const DEFAULT_SETTINGS = {
   provider_name: "TRCN CPD (trcncpd.com)",
   provider_id: "",            // TRCN MCPD Provider Accreditation number, entered by the admin
-  pass_mark: "70",            // % average across module knowledge checks
+  pass_mark: "70",            // % needed in the final assessment (TRCN MCPD portal rule)
   credit_rate: "1",           // TRCN formula: credit units = hours of qualitative training (1 per hour)
   cap_SHORT_TERM: "", cap_MEDIUM_TERM: "", cap_LONG_TERM: "", cap_STAKEHOLDER: "",
   require_trcn: "true"        // learner's TRCN registration must be found before a certificate
@@ -402,7 +405,7 @@ async function putProgress(req, env, user, course) {
 // Completion rules (mirror assets/js/store.js) and certificates
 // ======================================================================
 const STAGES = ["Beginner", "Proficient", "Mentor", "Distinguished"];
-function moduleState(std, id, req) {
+function moduleState(std, id, req, pass = 70) {
   const m = std?.modules?.[id];
   const stage = STAGES.includes(std?.stage) ? std.stage : "Beginner";
   if (!m || !m.visited) return { id, done: false, score: null };
@@ -411,7 +414,7 @@ function moduleState(std, id, req) {
   const total = req?.quiz || 0;
   const marked = Object.values(m.quiz || {}).filter(x => x && x.result);
   const score = total && marked.length >= total ? Math.round(100 * marked.filter(x => x.result === "right").length / total) : null;
-  return { id, done: actsDone && score !== null && score >= 80, score, actsDone };
+  return { id, done: actsDone && score !== null && score >= pass, score, actsDone };
 }
 async function evaluate(env, user, programmeId) {
   const cat = await catalogue(env);
@@ -432,20 +435,32 @@ async function evaluate(env, user, programmeId) {
   } else {
     const std = prog.standards?.data || {};
     stage = STAGES.includes(std.stage) ? std.stage : "Beginner";
-    modules = p.modules.map(id => moduleState(std, id, cat.requirements?.[id]));
+    const mPass = cat.completionRules?.moduleAssessmentPass || 70;
+    modules = p.modules.map(id => moduleState(std, id, cat.requirements?.[id], mPass));
     const n = modules.filter(m => m.done).length;
-    gates.push({ key: "modules", label: `All ${p.modules.length} modules complete at ${stage} stage: activities done and knowledge check 80%+ (${n} so far)`, ok: n === p.modules.length });
-    const scores = modules.map(m => m.score).filter(x => x !== null);
-    const avg = scores.length === p.modules.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-    const pass = Number(s.pass_mark) || 70;
-    gates.push({ key: "assessment", label: `Average knowledge-check score of ${pass}% or more${avg !== null ? ` (yours: ${avg}%)` : ""}`, ok: avg !== null && avg >= pass, score: avg });
+    gates.push({ key: "modules", label: `All ${p.modules.length} modules complete at ${stage} stage: activities done and module assessment ${mPass}%+ (${n} so far)`, ok: n === p.modules.length });
   }
+  const refl = await env.DB.prepare("SELECT words FROM reflections WHERE user_id = ? AND programme_id = ?").bind(user.id, p.id).first();
+  const minWords = cat.completionRules?.reflectionJournalMinWords || 250;
+  gates.push({ key: "reflection", label: `Course reflection journal submitted (at least ${minWords} words)${refl ? ` · ${refl.words} words` : ""}`, ok: !!refl && refl.words >= minWords });
+  let finalScore = null;
+  if (p.finalAssessment) {
+    const best = await env.DB.prepare("SELECT MAX(score) s FROM attempts WHERE user_id = ? AND programme_id = ? AND submitted_at IS NOT NULL").bind(user.id, p.id).first();
+    finalScore = best?.s ?? null;
+    const fPass = Number(s.pass_mark) || cat.completionRules?.finalAssessmentPass || 70;
+    const nq = Math.min(cat.completionRules?.finalAssessmentQuestions || 30, (cat.assessmentBanks?.[p.id] || []).length);
+    gates.push({ key: "final", label: `Final assessment passed (${nq} questions, ${fPass}% or more)${finalScore !== null ? ` · best score ${finalScore}%` : ""}`, ok: finalScore !== null && finalScore >= fPass, score: finalScore });
+  }
+  const evalDone = await env.DB.prepare("SELECT 1 FROM evaluations WHERE user_id = ? AND programme_id = ?").bind(user.id, p.id).first();
+  gates.push({ key: "evaluation", label: "Course evaluation survey completed", ok: !!evalDone });
   if (p.needsSignoff) {
     const so = await env.DB.prepare("SELECT * FROM signoffs WHERE user_id = ? AND programme_id = ?").bind(user.id, p.id).first();
     gates.push({ key: "signoff", label: "Tutor or assessor sign-off", ok: !!so });
   }
   const cert = await env.DB.prepare("SELECT id, issued_at FROM certificates WHERE user_id = ? AND programme_id = ? AND revoked_at IS NULL").bind(user.id, p.id).first();
-  return { programme: p, stage, gates, modules, eligible: gates.every(g => g.ok), certificate: cert || null, trcn, settings: s };
+  const scores = modules.map(m => m.score).filter(x => x != null);
+  const moduleAvg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+  return { programme: p, stage, gates, modules, eligible: gates.every(g => g.ok), certificate: cert || null, trcn, settings: s, finalScore, moduleAvg };
 }
 async function issueCertificate(req, env, user) {
   const { programmeId } = await readJson(req);
@@ -462,7 +477,8 @@ async function issueCertificate(req, env, user) {
     programmeId: ev.programme.id, programmeTitle: ev.programme.title, trcnCourseCode: pv.trcnCourseCode,
     contactHours: stageHours, calculatedCredits: Math.floor(stageHours * (Number(s.credit_rate) || 1)),
     credits: pv.approvedCredits, creditStatus: pv.approvedCredits != null ? "APPROVED" : "PENDING_TRCN_APPROVAL",
-    providerName: s.provider_name, providerId: s.provider_id || ""
+    providerName: s.provider_name, providerId: s.provider_id || "",
+    finalAssessmentScore: ev.finalScore, moduleAssessmentAvg: ev.moduleAvg
   });
   await audit(env, user.email, "certificate.issued", { id, programme: ev.programme.id });
   return { certificate: await certView(env, id) };
@@ -502,6 +518,107 @@ async function certView(env, id) {
   const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
   const expected = (await hmac(env.CERT_SECRET || "dev-secret", c.payload)).slice(0, 32);
   return { ...payload, hash: c.hash, intact: expected === c.hash, revoked: !!c.revoked_at, revokeReason: c.revoke_reason || "", verifyUrl: `${site}/#/verify/${c.id}` };
+}
+
+// ======================================================================
+// Final assessment (marked on the server), reflection journal, evaluation survey
+// TRCN MCPD portal rules for accredited provider courses (2026)
+// ======================================================================
+const words = t => (String(t || "").match(/[A-Za-z\u00C0-\u024F']+/g) || []).length;
+function shuffle(a) {
+  const r = crypto.getRandomValues(new Uint32Array(a.length));
+  for (let i = a.length - 1; i > 0; i--) { const j = r[i] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+async function startAssessment(env, user, pid) {
+  const cat = await catalogue(env);
+  const p = cat.programmes.find(x => x.id === pid);
+  if (!p || !p.finalAssessment) throw new HttpError(404, "This programme has no final assessment.");
+  const open = await env.DB.prepare("SELECT * FROM attempts WHERE user_id = ? AND programme_id = ? AND submitted_at IS NULL AND expires_at > ? ORDER BY started_at DESC").bind(user.id, pid, Date.now()).first();
+  let att = open;
+  if (!att) {
+    const since = new Date(Date.now() - 86400_000).toISOString();
+    const recent = (await env.DB.prepare("SELECT COUNT(*) n FROM attempts WHERE user_id = ? AND programme_id = ? AND started_at > ?").bind(user.id, pid, since).first()).n;
+    if (recent >= 3) throw new HttpError(429, "You can start the final assessment 3 times in 24 hours. Please review the modules and try again tomorrow.");
+    const n = Math.min(cat.completionRules?.finalAssessmentQuestions || 30, (cat.assessmentBanks[pid] || []).length);
+    const qs = shuffle([...(cat.assessmentBanks[pid] || [])]).slice(0, n);
+    att = { id: randomId(12), questions: JSON.stringify(qs), started_at: now(), expires_at: Date.now() + 120 * 60_000 };
+    await env.DB.prepare("INSERT INTO attempts (id, user_id, programme_id, questions, started_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)").bind(att.id, user.id, pid, att.questions, att.started_at, att.expires_at).run();
+    await audit(env, user.email, "assessment.started", { pid, id: att.id });
+  }
+  const qs = JSON.parse(att.questions);
+  return { attemptId: att.id, expiresAt: new Date(att.expires_at).toISOString(), questions: qs.map((x, i) => ({ n: i + 1, q: x.q, module: x.m })) };
+}
+async function gradeOne(env, q, expected, answer) {
+  if (words(answer) < 2) return { correct: false, feedback: "No answer given." };
+  if (env.MOCK_GRADER === "true") { // local testing only
+    const key = new Set(String(expected).toLowerCase().match(/[a-z]{5,}/g) || []);
+    const hit = (String(answer).toLowerCase().match(/[a-z]{5,}/g) || []).filter(w => key.has(w)).length;
+    return { correct: hit >= 2, feedback: hit >= 2 ? "Matches the key ideas." : "Missing the key ideas." };
+  }
+  const provider = env.PROVIDER || "anthropic";
+  if (!(provider === "openai" ? env.OPENAI_API_KEY : env.ANTHROPIC_API_KEY) || !env.MODEL) throw new HttpError(503, "Marking is not available right now. Please try again later.");
+  const msg = [{ role: "user", content: `Question: ${q}\nExpected answer: ${expected}\nTeacher's answer: ${String(answer).slice(0, 1500)}` }];
+  const reply = provider === "openai" ? await callOpenAI(env, SYSTEM.grade, msg) : await callAnthropic(env, SYSTEM.grade, msg);
+  return { correct: /^\s*CORRECT/i.test(reply), feedback: reply.replace(/^\s*(IN)?CORRECT[:.\s-]*/i, "").slice(0, 400) };
+}
+async function submitAssessment(req, env, user, attemptId) {
+  const att = await env.DB.prepare("SELECT * FROM attempts WHERE id = ? AND user_id = ?").bind(attemptId, user.id).first();
+  if (!att) throw new HttpError(404, "Attempt not found.");
+  if (att.submitted_at) throw new HttpError(400, "This attempt has already been submitted.");
+  if (att.expires_at < Date.now() - 5 * 60_000) throw new HttpError(400, "Time is up for this attempt. Please start a new one.");
+  const { answers } = await readJson(req, 200_000);
+  const qs = JSON.parse(att.questions);
+  const ans = Array.isArray(answers) ? answers.map(a => String(a ?? "").slice(0, 1500)) : [];
+  const results = [];
+  for (let i = 0; i < qs.length; i += 6) {
+    const chunk = qs.slice(i, i + 6);
+    const graded = await Promise.all(chunk.map((x, k) => gradeOne(env, x.q, x.a, ans[i + k]).catch(e => { throw e instanceof HttpError ? e : new HttpError(502, "Marking failed. Please submit again."); })));
+    graded.forEach((g, k) => results.push({ n: i + k + 1, q: chunk[k].q, answer: ans[i + k] || "", ...g }));
+  }
+  const score = Math.round(100 * results.filter(r => r.correct).length / Math.max(1, qs.length));
+  await env.DB.prepare("UPDATE attempts SET submitted_at = ?, score = ?, details = ? WHERE id = ?").bind(now(), score, JSON.stringify(results), att.id).run();
+  await audit(env, user.email, "assessment.submitted", { pid: att.programme_id, score });
+  const s = await getSettings(env);
+  const pass = Number(s.pass_mark) || 70;
+  return { score, passed: score >= pass, pass, results };
+}
+async function assessmentHistory(env, user, pid) {
+  const rows = (await env.DB.prepare("SELECT id, started_at, submitted_at, score FROM attempts WHERE user_id = ? AND programme_id = ? ORDER BY started_at DESC LIMIT 20").bind(user.id, pid).all()).results || [];
+  return { attempts: rows };
+}
+async function saveReflection(req, env, user, pid) {
+  const cat = await catalogue(env);
+  if (!cat.programmes.some(p => p.id === pid)) throw new HttpError(404, "Unknown programme");
+  const { text } = await readJson(req);
+  const t = String(text || "").trim().slice(0, 20000), w = words(t);
+  const min = cat.completionRules?.reflectionJournalMinWords || 250;
+  if (w < min) throw new HttpError(400, `Your journal has ${w} words. Please write at least ${min}.`);
+  await env.DB.prepare("INSERT INTO reflections (user_id, programme_id, text, words, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id, programme_id) DO UPDATE SET text = excluded.text, words = excluded.words, updated_at = excluded.updated_at")
+    .bind(user.id, pid, t, w, now()).run();
+  return { ok: true, words: w };
+}
+const EVAL_QS = ["content", "relevance", "practical", "materials", "platform", "recommend"];
+async function saveEvaluation(req, env, user, pid) {
+  const cat = await catalogue(env);
+  if (!cat.programmes.some(p => p.id === pid)) throw new HttpError(404, "Unknown programme");
+  const { ratings, comment } = await readJson(req);
+  const r = {};
+  for (const k of EVAL_QS) { const v = Number(ratings?.[k]); if (!(v >= 1 && v <= 5)) throw new HttpError(400, "Please answer every question."); r[k] = Math.round(v); }
+  await env.DB.prepare("INSERT INTO evaluations (user_id, programme_id, ratings, comment, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id, programme_id) DO UPDATE SET ratings = excluded.ratings, comment = excluded.comment, created_at = excluded.created_at")
+    .bind(user.id, pid, JSON.stringify(r), str(comment, 2000), now()).run();
+  return { ok: true };
+}
+async function adminEvaluations(env) {
+  const rows = (await env.DB.prepare("SELECT programme_id, ratings, comment, created_at FROM evaluations ORDER BY created_at DESC LIMIT 2000").all()).results || [];
+  const by = {};
+  for (const r of rows) {
+    const b = by[r.programme_id] = by[r.programme_id] || { n: 0, sums: {}, comments: [] };
+    b.n++; const rt = JSON.parse(r.ratings);
+    for (const k of EVAL_QS) b.sums[k] = (b.sums[k] || 0) + (rt[k] || 0);
+    if (r.comment && b.comments.length < 10) b.comments.push({ at: r.created_at, text: r.comment });
+  }
+  return { questions: EVAL_QS, programmes: Object.entries(by).map(([id, b]) => ({ id, n: b.n, averages: Object.fromEntries(EVAL_QS.map(k => [k, Math.round(10 * b.sums[k] / b.n) / 10])), comments: b.comments })) };
 }
 
 // ======================================================================
@@ -640,11 +757,11 @@ async function adminExport(env, url, user, cors) {
   sql += " ORDER BY c.issued_at";
   const rows = (await env.DB.prepare(sql).bind(...args).all()).results || [];
   const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
-  const head = ["provider_id", "provider_name", "teacher_trcn_number", "teacher_name", "teacher_email", "programme_id", "trcn_course_code", "programme_title", "credit_status", "pcu_credits", "calculated_credit_units", "contact_hours", "completion_date", "certificate_id", "certificate_hash", "verify_url"];
+  const head = ["provider_id", "provider_name", "teacher_trcn_number", "teacher_name", "teacher_email", "programme_id", "trcn_course_code", "programme_title", "credit_status", "pcu_credits", "calculated_credit_units", "contact_hours", "module_assessment_avg", "final_assessment_score", "completion_date", "certificate_id", "certificate_hash", "verify_url"];
   const lines = [head.join(",")];
   for (const r of rows) {
     const p = JSON.parse(r.payload);
-    lines.push([p.providerId, p.providerName, p.trcnRegNo, p.learnerName, r.email, p.programmeId, p.trcnCourseCode, p.programmeTitle, p.creditStatus, p.credits ?? "", p.calculatedCredits ?? Math.floor(p.contactHours), p.contactHours, (p.completedAt || p.issuedAt).slice(0, 10), r.id, r.hash, `${site}/#/verify/${r.id}`].map(csvCell).join(","));
+    lines.push([p.providerId, p.providerName, p.trcnRegNo, p.learnerName, r.email, p.programmeId, p.trcnCourseCode, p.programmeTitle, p.creditStatus, p.credits ?? "", p.calculatedCredits ?? Math.floor(p.contactHours), p.contactHours, p.moduleAssessmentAvg ?? "", p.finalAssessmentScore ?? "", (p.completedAt || p.issuedAt).slice(0, 10), r.id, r.hash, `${site}/#/verify/${r.id}`].map(csvCell).join(","));
   }
   if (mark && rows.length) {
     const t = now();
@@ -721,6 +838,15 @@ export default {
         const ev = await evaluate(env, user, m[1]);
         return ok({ programmeId: ev.programme.id, stage: ev.stage, gates: ev.gates, eligible: ev.eligible, certificate: ev.certificate, modules: ev.modules });
       }
+      if ((m = path.match(/^\/programmes\/([\w-]+)\/assessment\/start$/)) && M === "POST") return ok(await startAssessment(env, user, m[1]));
+      if ((m = path.match(/^\/programmes\/([\w-]+)\/assessment$/)) && M === "GET") return ok(await assessmentHistory(env, user, m[1]));
+      if ((m = path.match(/^\/assessments\/([A-Z0-9]+)\/submit$/)) && M === "POST") {
+        await rateLimit(env, `grade:${user.id}`, 6, 3600);
+        return ok(await submitAssessment(req, env, user, m[1]));
+      }
+      if ((m = path.match(/^\/programmes\/([\w-]+)\/reflection$/)) && M === "GET") return ok({ reflection: await env.DB.prepare("SELECT text, words, updated_at FROM reflections WHERE user_id = ? AND programme_id = ?").bind(user.id, m[1]).first() });
+      if ((m = path.match(/^\/programmes\/([\w-]+)\/reflection$/)) && M === "PUT") return ok(await saveReflection(req, env, user, m[1]));
+      if ((m = path.match(/^\/programmes\/([\w-]+)\/evaluation$/)) && M === "PUT") return ok(await saveEvaluation(req, env, user, m[1]));
       if (path === "/certificates" && M === "POST") return ok(await issueCertificate(req, env, user));
       if (path === "/my/certificates" && M === "GET") {
         const rows = (await env.DB.prepare("SELECT id FROM certificates WHERE user_id = ? ORDER BY issued_at DESC").bind(user.id).all()).results || [];
@@ -738,6 +864,7 @@ export default {
         if ((m = path.match(/^\/admin\/certificates\/([A-Z0-9-]+)\/revoke$/)) && M === "POST") return ok(await adminRevoke(req, env, user, m[1]));
         if (path === "/admin/export.csv" && M === "GET") return await adminExport(env, url, user, cors);
         if (path === "/admin/trcn-submit" && M === "POST") return ok(await adminSubmit(env, user));
+        if (path === "/admin/evaluations" && M === "GET") return ok(await adminEvaluations(env));
         if (path === "/admin/audit" && M === "GET") return ok({ audit: (await env.DB.prepare("SELECT * FROM audit ORDER BY id DESC LIMIT 200").all()).results || [] });
       }
       throw new HttpError(404, "Not found");
