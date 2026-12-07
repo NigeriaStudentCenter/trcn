@@ -12,6 +12,19 @@ python3 tools/build_ske.py >/dev/null
 python3 tools/build_programmes.py >/dev/null
 [ -f content/ske-demo.json ] && cp content/ske-demo.json dist-demo/content/ske-demo.json || true
 [ -f content/leadership-demo.json ] && cp content/leadership-demo.json dist-demo/content/leadership-demo.json || true
+# Translations for the demo's modules and SKE parts only
+python3 - <<'PY'
+import json, pathlib, shutil
+ids = {"teaching": json.load(open("content/demo.json"))["modules"].keys(),
+       "leadership": json.load(open("content/leadership-demo.json"))["modules"].keys(),
+       "ske": json.load(open("content/ske-demo.json"))["parts"].keys()}
+for lang in ("ha", "yo", "ig"):
+    for course, keep in ids.items():
+        for i in keep:
+            f = pathlib.Path(f"content/i18n/{lang}/{course}/{i}.json")
+            if f.exists():
+                out = pathlib.Path("dist-demo") / f; out.parent.mkdir(parents=True, exist_ok=True); shutil.copy(f, out)
+PY
 cat > dist-demo/config.js <<'CFG'
 window.TRCN_CONFIG = {
   site: "demo",

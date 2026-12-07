@@ -2,3 +2,4 @@ dist-demo/
 node_modules/
 .wrangler/
 .DS_Store
+content/i18n/tmp/
