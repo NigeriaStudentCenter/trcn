@@ -83,6 +83,8 @@ def check(verbose=True):
             missing = [k for k in src if k not in strings]
             extra = [k for k in strings if k not in src]
             tables = [k for k in src if k in strings and src[k].count("\n|") != strings[k].count("\n|")]
+            edge = lambda t: (len(t) - len(t.lstrip("\n")), len(t) - len(t.rstrip("\n")))
+            tables += [k + " (line breaks at start/end)" for k in src if k in strings and "~" in k and edge(src[k]) != edge(strings[k])]
             if missing or extra or tables:
                 bad += 1
                 if verbose: print(f"{f.relative_to(I18N)}: missing {len(missing)} {missing[:3]} extra {len(extra)} table-rows {tables[:3]}")

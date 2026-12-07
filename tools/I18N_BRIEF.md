@@ -41,3 +41,17 @@ Translate every value. Keep every key exactly as it is.
 - **Video simulations:** dialogue lines (`video.scenes.N.lines.N.text`) are spoken by characters in a Nigerian
   school. Make them sound natural in speech. Narration and pause-point questions stay instructional.
 - Valid JSON only: escape double quotes inside strings as \" and new lines as \n.
+
+## Agreed stage names (use exactly these; panel to confirm)
+| English | Hausa | Yoruba | Igbo |
+|---|---|---|---|
+| Beginner | Mafari | Olùbẹ̀rẹ̀ | Onye mbido |
+| Proficient | Ƙwararre | Akọ́ṣẹ́mọṣẹ́ | Onye nwere nka |
+| Mentor | Jagora | Olùtọ́sọ́nà | Onye ndụmọdụ |
+| Distinguished | Fitacce | Ògbóǹtarìgì | Onye pụrụ iche |
+
+## More rules learned in batch 1
+- Each split piece (`…~0`, `…~1`) must start and end with exactly the same line breaks as the English piece, or paragraphs run together when the site joins them.
+- In Excel/Word how-to steps, keep the command half (cell text, drop-down values, formulas, menu names, file names) in English
+  wherever a formula tests for those words; give the meaning in brackets in the instruction text.
+- English words that a Literacy lesson is teaching stay in English.
