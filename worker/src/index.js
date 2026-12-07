@@ -117,6 +117,34 @@ function corsFor(req, env) {
 }
 
 // Fixed-window rate limit kept in D1, so it holds across Worker instances.
+// ---------- Natural voice for the video simulations ----------
+// Each line is spoken once by Microsoft Azure's neural Nigerian English voice (en-NG-EzinneNeural), stored in
+// D1, and served from there (and from browsers' caches) for ever after, so each sentence is paid for only once.
+// Needs the Worker secret AZURE_SPEECH_KEY and the variable AZURE_SPEECH_REGION (e.g. "westeurope").
+const TTS_VOICES = { ezinne: "en-NG-EzinneNeural" };
+const xmlEsc = t => t.replace(/[<>&'"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
+async function tts(req, env, url, cors) {
+  const text = String(url.searchParams.get("t") || "").replace(/\s+/g, " ").trim().slice(0, 700);
+  const voice = TTS_VOICES[url.searchParams.get("v") || "ezinne"];
+  if (!text || !voice) throw new HttpError(400, "Missing text");
+  const id = await sha256(`${voice}|${text}`);
+  const send = buf => new Response(buf, { headers: { ...cors, "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+  const row = await env.DB.prepare("SELECT audio FROM tts_cache WHERE id = ?").bind(id).first();
+  if (row?.audio?.length || row?.audio?.byteLength) return send(new Uint8Array(row.audio));
+  if (!env.AZURE_SPEECH_KEY) throw new HttpError(503, "The natural voice is not set up yet.");
+  await rateLimit(env, `tts:${req.headers.get("CF-Connecting-IP") || "?"}`, 400, 3600);
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-NG"><voice name="${voice}"><prosody rate="-4%">${xmlEsc(text)}</prosody></voice></speak>`;
+  const r = await fetch(`https://${env.AZURE_SPEECH_REGION || "westeurope"}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: "POST",
+    headers: { "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "trcn-cpd" },
+    body: ssml
+  });
+  if (!r.ok) { console.error("tts", r.status, await r.text().catch(() => "")); throw new HttpError(502, "Voice service unavailable"); }
+  const buf = new Uint8Array(await r.arrayBuffer());
+  await env.DB.prepare("INSERT OR IGNORE INTO tts_cache (id, audio, chars, created_at) VALUES (?, ?, ?, ?)").bind(id, buf, text.length, now()).run();
+  return send(buf);
+}
+
 async function rateLimit(env, key, max, windowSec) {
   const t = Math.floor(Date.now() / 1000), w = t - (t % windowSec);
   const row = await env.DB.prepare("SELECT count, window_start FROM rate WHERE key = ?").bind(key).first();
@@ -156,6 +184,7 @@ const SCHEMA = [
   `CREATE UNIQUE INDEX IF NOT EXISTS cert_user_prog ON certificates (user_id, programme_id) WHERE revoked_at IS NULL`,
   `CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, actor TEXT, action TEXT, detail TEXT)`,
   `CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, count INTEGER, window_start INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS tts_cache (id TEXT PRIMARY KEY, audio BLOB, chars INTEGER, created_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, user_id TEXT, programme_id TEXT, questions TEXT, started_at TEXT, expires_at INTEGER, submitted_at TEXT, score INTEGER, details TEXT)`,
   `CREATE TABLE IF NOT EXISTS reflections (user_id TEXT, programme_id TEXT, text TEXT, words INTEGER, updated_at TEXT, PRIMARY KEY (user_id, programme_id))`,
   `CREATE TABLE IF NOT EXISTS evaluations (user_id TEXT, programme_id TEXT, ratings TEXT, comment TEXT, created_at TEXT, PRIMARY KEY (user_id, programme_id))`,
@@ -1049,7 +1078,8 @@ export default {
     const ok = data => new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors } });
     const M = req.method;
     try {
-      if (path === "/health") return ok({ ok: true, provider: env.PROVIDER || "anthropic", model: env.MODEL || null, lms: !!env.DB, email: !!env.MAIL_PROVIDER });
+      if (path === "/health") return ok({ ok: true, provider: env.PROVIDER || "anthropic", model: env.MODEL || null, lms: !!env.DB, email: !!env.MAIL_PROVIDER, voice: !!env.AZURE_SPEECH_KEY });
+      if (path === "/tts" && M === "GET") { if (!env.DB) throw new HttpError(503, "Not available"); await ensureSchema(env); return await tts(req, env, url, cors); }
       if (path === "/chat" && M === "POST") {
         if (limitedMem(ip, Number(env.RATE_PER_MIN || 20))) throw new HttpError(429, "Too many requests. Please wait a minute.");
         return ok(await chat(req, env));
