@@ -182,7 +182,9 @@ const DEFAULT_SETTINGS = {
   credit_rate: "1",           // TRCN formula: credit units = hours of qualitative training (1 per hour)
   cap_SHORT_TERM: "", cap_MEDIUM_TERM: "", cap_LONG_TERM: "", cap_STAKEHOLDER: "",
   require_trcn: "true",       // learner's TRCN registration must be found before a certificate
-  require_identity: "true"    // one-time NIN/BVN check before a certificate (only enforced once Smile ID is connected)
+  require_identity: "true",   // one-time NIN/BVN check before a certificate (only enforced once Smile ID is connected)
+  auto_issue: "true",         // issue the certificate automatically the moment every requirement is met, and email the learner
+  admin_digest: "true"        // daily email to admins: completions to export, identity reviews, SKE sign-offs waiting
 };
 async function getSettings(env) {
   const rows = (await env.DB.prepare("SELECT key, value FROM settings").all()).results || [];
@@ -482,6 +484,10 @@ async function issueCertificate(req, env, user) {
   const ev = await evaluate(env, user, str(programmeId, 20));
   if (ev.certificate) return { certificate: await certView(env, ev.certificate.id) };
   if (!ev.eligible) throw new HttpError(400, "Not all completion requirements are met yet.");
+  const id = await issueFor(env, user, ev);
+  return { certificate: await certView(env, id) };
+}
+async function issueFor(env, user, ev) {
   const list = await programmeList(env);
   const pv = list.find(x => x.id === ev.programme.id);
   const s = ev.settings;
@@ -498,7 +504,87 @@ async function issueCertificate(req, env, user) {
     identityMethod: ev.identity?.method || ""
   });
   await audit(env, user.email, "certificate.issued", { id, programme: ev.programme.id });
-  return { certificate: await certView(env, id) };
+  return id;
+}
+
+// Event-driven completion: after anything that can complete a programme (progress saved, journal, survey,
+// final assessment, identity, sign-off), check the programmes this learner could now have finished and issue
+// the certificate straight away, then email them. Runs in the background (ctx.waitUntil) so the learner never waits.
+function modulesAllDone(cat, p, prog) {
+  if (p.course === "ske") { const d = new Set(prog.ske?.data?.done || []); return p.modules.every(id => d.has(id)); }
+  const std = prog.standards?.data || {}, pass = cat.completionRules?.moduleAssessmentPass || 70;
+  return p.modules.every(id => moduleState(std, id, cat.requirements?.[id], pass).done);
+}
+async function autoComplete(env, userId, onlyProgramme) {
+  try {
+    const s = await getSettings(env);
+    if (s.auto_issue === "false") return [];
+    const user = await env.DB.prepare("SELECT * FROM users WHERE id = ? AND deleted_at IS NULL").bind(userId).first();
+    if (!user) return [];
+    const cat = await catalogue(env);
+    const prog = await getProgress(env, user);
+    const have = new Set(((await env.DB.prepare("SELECT programme_id FROM certificates WHERE user_id = ? AND revoked_at IS NULL").bind(user.id).all()).results || []).map(r => r.programme_id));
+    const candidates = cat.programmes.filter(p => !have.has(p.id) && (!onlyProgramme || p.id === onlyProgramme) && modulesAllDone(cat, p, prog)).slice(0, 3);
+    const issued = [];
+    for (const p of candidates) {
+      const ev = await evaluate(env, user, p.id);
+      if (ev.eligible && !ev.certificate) issued.push({ id: await issueFor(env, user, ev), title: p.title });
+    }
+    if (issued.length && !String(user.email).startsWith("deleted-")) {
+      const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
+      const list = issued.map(c => `<li><a href="${site}/#/certificate/${c.id}">${c.title}</a> (certificate ${c.id})</li>`).join("");
+      await sendMail(env, user.email, issued.length > 1 ? "Your TRCN CPD certificates are ready" : "Your TRCN CPD certificate is ready",
+        `<p>Congratulations${user.name ? ", " + user.name.split(" ")[0] : ""}!</p><p>You have met every requirement and your certificate is ready:</p><ul>${list}</ul>
+         <p>Open it to download the PDF or share it. Your credits are added to your TRCN profile after the provider submits your completion to TRCN.</p>
+         <p>Track your credits towards TRCN's minimum at <a href="${site}/#/mcpd">${site}/#/mcpd</a>.</p>`).catch(() => {});
+    }
+    return issued;
+  } catch (e) { console.error("autoComplete", e); return []; }
+}
+
+// Daily digest for admins (Cloudflare Cron Trigger) and housekeeping.
+async function dailyDigest(env, force = false) {
+  await ensureSchema(env);
+  const t = Date.now();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(t),
+    env.DB.prepare("DELETE FROM login_codes WHERE expires_at < ?").bind(t - 86400_000),
+    env.DB.prepare("DELETE FROM rate WHERE window_start < ?").bind(Math.floor(t / 1000) - 2 * 86400),
+    env.DB.prepare("DELETE FROM trcn_cache WHERE checked_at < ?").bind(t - 7 * 86400_000)
+  ]);
+  const s = await getSettings(env);
+  const admins = (env.ADMIN_EMAILS || "").split(",").map(cleanEmail).filter(validEmail);
+  if ((s.admin_digest === "false" && !force) || !admins.length) return 0;
+  const one = async q => (await env.DB.prepare(q).first()).n;
+  const since = new Date(t - 86400_000).toISOString();
+  const d = {
+    newCerts: (await env.DB.prepare("SELECT COUNT(*) n FROM certificates WHERE issued_at > ? AND revoked_at IS NULL").bind(since).first()).n,
+    toExport: await one("SELECT COUNT(*) n FROM certificates WHERE revoked_at IS NULL AND exported_at IS NULL AND json_extract(payload, '$.creditStatus') = 'APPROVED'"),
+    pendingApproval: await one("SELECT COUNT(*) n FROM certificates WHERE revoked_at IS NULL AND json_extract(payload, '$.creditStatus') != 'APPROVED'"),
+    reviews: await one("SELECT COUNT(*) n FROM identity_checks WHERE status = 'NEEDS_REVIEW'"),
+    newLearners: (await env.DB.prepare("SELECT COUNT(*) n FROM users WHERE created_at > ?").bind(since).first()).n
+  };
+  // SKE learners who have finished every part but still need the tutor's sign-off
+  const cat = await catalogue(env);
+  const ske = cat.programmes.filter(p => p.needsSignoff);
+  let signoffs = 0;
+  const rows = (await env.DB.prepare("SELECT user_id, data FROM progress WHERE course = 'ske'").all()).results || [];
+  for (const r of rows) {
+    const done = new Set(JSON.parse(r.data).done || []);
+    for (const p of ske) if (p.modules.every(id => done.has(id)) && !(await env.DB.prepare("SELECT 1 FROM signoffs WHERE user_id = ? AND programme_id = ?").bind(r.user_id, p.id).first())) { signoffs++; break; }
+  }
+  if (!d.newCerts && !d.toExport && !d.reviews && !signoffs && !d.newLearners) return 0;
+  const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
+  const html = `<p>Daily summary for the TRCN CPD platform:</p><ul>
+    <li><b>${d.newLearners}</b> new learner(s) in the last 24 hours</li>
+    <li><b>${d.newCerts}</b> certificate(s) issued in the last 24 hours</li>
+    <li><b>${d.toExport}</b> completion(s) on TRCN-approved programmes not yet exported to the MCPD provider portal (<a href="${site}/#/admin/export">export now</a>)</li>
+    <li><b>${d.pendingApproval}</b> certificate(s) on programmes still pending TRCN approval</li>
+    <li><b>${d.reviews}</b> identity check(s) waiting for your review (<a href="${site}/#/admin/learners">review</a>)</li>
+    <li><b>${signoffs}</b> SKE learner(s) waiting for tutor sign-off</li></ul>`;
+  let sent = 0;
+  for (const a of admins) { try { await sendMail(env, a, "TRCN CPD: daily summary", html); sent++; } catch (e) { console.error("digest", e); } }
+  return sent;
 }
 async function storeCertificate(env, userId, base) {
   const id = `TCPD-${randomId(4)}-${randomId(4)}-${randomId(4)}`;
@@ -904,7 +990,9 @@ async function adminSubmit(env, user) {
 // Router
 // ======================================================================
 export default {
-  async fetch(req, env) {
+  async scheduled(event, env, ctx) { ctx.waitUntil(dailyDigest(env)); },
+  async fetch(req, env, ctx) {
+    const later = (p) => { if (ctx?.waitUntil) ctx.waitUntil(p); };
     const cors = corsFor(req, env);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
@@ -937,9 +1025,9 @@ export default {
       if (path === "/me" && M === "GET") return ok(await me(env, user));
       if (path === "/me" && M === "PUT") return ok(await updateMe(req, env, user));
       if (path === "/me" && M === "DELETE") return ok(await deleteMe(env, user));
-      if (path === "/me/trcn" && M === "POST") return ok(await checkTrcn(req, env, user));
+      if (path === "/me/trcn" && M === "POST") { const r = await checkTrcn(req, env, user); later(autoComplete(env, user.id)); return ok(r); }
       if (path === "/me/identity" && M === "GET") return ok(await identityStatus(env, user.id));
-      if (path === "/me/identity" && M === "POST") return ok(await checkIdentity(req, env, user));
+      if (path === "/me/identity" && M === "POST") { const r = await checkIdentity(req, env, user); later(autoComplete(env, user.id)); return ok(r); }
       if (path === "/me/mcpd" && M === "GET") return ok(await mcpdRecord(env, user));
       if (path === "/me/mcpd" && M === "POST") return ok(await addMcpd(req, env, user));
       if ((m = path.match(/^\/me\/mcpd\/([A-Z0-9]+)$/)) && M === "DELETE") {
@@ -947,7 +1035,7 @@ export default {
         return ok(await mcpdRecord(env, user));
       }
       if (path === "/progress" && M === "GET") return ok(await getProgress(env, user));
-      if ((m = path.match(/^\/progress\/(\w+)$/)) && M === "PUT") return ok(await putProgress(req, env, user, m[1]));
+      if ((m = path.match(/^\/progress\/(\w+)$/)) && M === "PUT") { const r = await putProgress(req, env, user, m[1]); later(autoComplete(env, user.id)); return ok(r); }
       if ((m = path.match(/^\/programmes\/([\w-]+)\/status$/)) && M === "GET") {
         const ev = await evaluate(env, user, m[1]);
         return ok({ programmeId: ev.programme.id, stage: ev.stage, gates: ev.gates, eligible: ev.eligible, certificate: ev.certificate, modules: ev.modules });
@@ -956,11 +1044,13 @@ export default {
       if ((m = path.match(/^\/programmes\/([\w-]+)\/assessment$/)) && M === "GET") return ok(await assessmentHistory(env, user, m[1]));
       if ((m = path.match(/^\/assessments\/([A-Z0-9]+)\/submit$/)) && M === "POST") {
         await rateLimit(env, `grade:${user.id}`, 6, 3600);
-        return ok(await submitAssessment(req, env, user, m[1]));
+        const r = await submitAssessment(req, env, user, m[1]);
+        if (r.passed) r.certificateIssued = (await autoComplete(env, user.id)).map(c => c.id);
+        return ok(r);
       }
       if ((m = path.match(/^\/programmes\/([\w-]+)\/reflection$/)) && M === "GET") return ok({ reflection: await env.DB.prepare("SELECT text, words, updated_at FROM reflections WHERE user_id = ? AND programme_id = ?").bind(user.id, m[1]).first() });
-      if ((m = path.match(/^\/programmes\/([\w-]+)\/reflection$/)) && M === "PUT") return ok(await saveReflection(req, env, user, m[1]));
-      if ((m = path.match(/^\/programmes\/([\w-]+)\/evaluation$/)) && M === "PUT") return ok(await saveEvaluation(req, env, user, m[1]));
+      if ((m = path.match(/^\/programmes\/([\w-]+)\/reflection$/)) && M === "PUT") { const r = await saveReflection(req, env, user, m[1]); r.certificateIssued = (await autoComplete(env, user.id, m[1])).map(c => c.id); return ok(r); }
+      if ((m = path.match(/^\/programmes\/([\w-]+)\/evaluation$/)) && M === "PUT") { const r = await saveEvaluation(req, env, user, m[1]); r.certificateIssued = (await autoComplete(env, user.id, m[1])).map(c => c.id); return ok(r); }
       if (path === "/certificates" && M === "POST") return ok(await issueCertificate(req, env, user));
       if (path === "/my/certificates" && M === "GET") {
         const rows = (await env.DB.prepare("SELECT id FROM certificates WHERE user_id = ? ORDER BY issued_at DESC").bind(user.id).all()).results || [];
@@ -974,11 +1064,12 @@ export default {
         if ((m = path.match(/^\/admin\/programmes\/([\w-]+)$/)) && M === "PUT") return ok(await adminSaveProgramme(req, env, user, m[1]));
         if (path === "/admin/learners" && M === "GET") return ok(await adminLearners(env, url));
         if ((m = path.match(/^\/admin\/learners\/([\w-]+)$/)) && M === "GET") return ok(await adminLearner(env, m[1]));
-        if (path === "/admin/signoff" && M === "POST") return ok(await adminSignoff(req, env, user));
+        if (path === "/admin/signoff" && M === "POST") { const b = await req.clone().json().catch(() => ({})); const r = await adminSignoff(req, env, user); later(autoComplete(env, str(b.userId, 40))); return ok(r); }
         if ((m = path.match(/^\/admin\/certificates\/([A-Z0-9-]+)\/revoke$/)) && M === "POST") return ok(await adminRevoke(req, env, user, m[1]));
         if (path === "/admin/export.csv" && M === "GET") return await adminExport(env, url, user, cors);
         if (path === "/admin/trcn-submit" && M === "POST") return ok(await adminSubmit(env, user));
-        if (path === "/admin/identity" && M === "POST") return ok(await adminIdentity(req, env, user));
+        if (path === "/admin/identity" && M === "POST") { const b = await req.clone().json().catch(() => ({})); const r = await adminIdentity(req, env, user); later(autoComplete(env, str(b.userId, 40))); return ok(r); }
+        if (path === "/admin/digest" && M === "POST") { return ok({ ok: true, sent: await dailyDigest(env, true) }); }
         if (path === "/admin/evaluations" && M === "GET") return ok(await adminEvaluations(env));
         if (path === "/admin/audit" && M === "GET") return ok({ audit: (await env.DB.prepare("SELECT * FROM audit ORDER BY id DESC LIMIT 200").all()).results || [] });
       }
