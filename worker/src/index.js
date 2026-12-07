@@ -162,7 +162,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS identity_checks (user_id TEXT PRIMARY KEY, id_type TEXT, status TEXT, resolved_name TEXT, trcn_name_match INTEGER, method TEXT, reviewer TEXT, note TEXT, attempts INTEGER, checked_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS mcpd_log (id TEXT PRIMARY KEY, user_id TEXT, title TEXT, category TEXT, provider TEXT, activity_date TEXT, hours REAL, evidence TEXT, created_at TEXT)`
 ];
-const MIGRATIONS = [`ALTER TABLE users ADD COLUMN level TEXT`];
+const MIGRATIONS = [`ALTER TABLE users ADD COLUMN level TEXT`, `ALTER TABLE users ADD COLUMN reminders INTEGER DEFAULT 1`, `ALTER TABLE users ADD COLUMN nudged_at TEXT`, `ALTER TABLE users ADD COLUMN nudge_count INTEGER DEFAULT 0`];
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
@@ -177,6 +177,7 @@ async function ensureSchema(env) {
 // ======================================================================
 const DEFAULT_SETTINGS = {
   provider_name: "TRCN CPD (trcncpd.com)",
+  attendance_minutes: "20", min_attendance: "0", nudges: "true",
   provider_id: "",            // TRCN MCPD Provider Accreditation number, entered by the admin
   pass_mark: "70",            // % needed in the final assessment (TRCN MCPD portal rule)
   credit_rate: "1",           // TRCN formula: credit units = hours of qualitative training (1 per hour)
@@ -372,7 +373,7 @@ async function checkTrcn(req, env, user) {
 async function me(env, user) {
   const trcn = await env.DB.prepare("SELECT * FROM user_trcn WHERE user_id = ?").bind(user.id).first();
   const identity = env.DB ? await identityStatus(env, user.id) : null;
-  return { user: { id: user.id, email: user.email, name: user.name || "", phone: user.phone || "", state: user.state || "", school: user.school || "", level: user.level || "", isAdmin: user.isAdmin }, trcn: trcn || null, identity };
+  return { user: { id: user.id, email: user.email, name: user.name || "", phone: user.phone || "", state: user.state || "", school: user.school || "", level: user.level || "", reminders: user.reminders !== 0, isAdmin: user.isAdmin }, trcn: trcn || null, identity };
 }
 async function updateMe(req, env, user) {
   const b = await readJson(req);
@@ -380,9 +381,10 @@ async function updateMe(req, env, user) {
   const idc = await env.DB.prepare("SELECT status FROM identity_checks WHERE user_id = ?").bind(user.id).first();
   if (idc && (idc.status === "VERIFIED" || idc.status === "APPROVED") && user.name && str(b.name, 120) !== user.name)
     throw new HttpError(400, "Your name is locked because your identity has been confirmed. Contact the course provider if it needs correcting.");
-  await env.DB.prepare("UPDATE users SET name = ?, phone = ?, state = ?, school = ?, level = ? WHERE id = ?")
-    .bind(str(b.name, 120), str(b.phone, 30), str(b.state, 40), str(b.school, 160), level, user.id).run();
-  return me(env, { ...user, name: str(b.name, 120), phone: str(b.phone, 30), state: str(b.state, 40), school: str(b.school, 160), level });
+  const reminders = b.reminders === false ? 0 : 1;
+  await env.DB.prepare("UPDATE users SET name = ?, phone = ?, state = ?, school = ?, level = ?, reminders = ? WHERE id = ?")
+    .bind(str(b.name, 120), str(b.phone, 30), str(b.state, 40), str(b.school, 160), level, reminders, user.id).run();
+  return me(env, { ...user, name: str(b.name, 120), phone: str(b.phone, 30), state: str(b.state, 40), school: str(b.school, 160), level, reminders });
 }
 async function deleteMe(env, user) {
   // NDPA 2023: remove personal data. Issued certificates stay verifiable as a record of the award.
@@ -457,6 +459,15 @@ async function evaluate(env, user, programmeId) {
     const n = modules.filter(m => m.done).length;
     gates.push({ key: "modules", label: `All ${p.modules.length} modules complete at ${stage} stage: activities done and module assessment ${mPass}%+ (${n} so far)`, ok: n === p.modules.length });
   }
+  // Attendance without live sessions: a module or part counts as attended once the learner has spent
+  // attendance_minutes of active study on it (time is logged in the browser only while the page is in use).
+  const time = prog.standards?.data?.time || {};
+  const days = prog.standards?.data?.days || {};
+  const needSec = Math.max(1, Number(s.attendance_minutes) || 20) * 60;
+  modules.forEach(m => { m.seconds = Math.round(Number(time[m.id]) || 0); m.attended = m.seconds >= needSec; });
+  const attended = modules.filter(m => m.attended).length;
+  const attendance = { attended, total: modules.length, pct: Math.round(100 * attended / Math.max(1, modules.length)), seconds: modules.reduce((a, m) => a + m.seconds, 0), activeDays: Object.keys(days).length, minutesPerModule: needSec / 60, required: Number(s.min_attendance) || 0 };
+  if (attendance.required > 0) gates.push({ key: "attendance", label: `Attendance ${attendance.required}% or more (${attended} of ${modules.length} ${p.course === "ske" ? "parts" : "modules"} studied for ${needSec / 60}+ minutes · ${attendance.pct}% so far)`, ok: attendance.pct >= attendance.required });
   const refl = await env.DB.prepare("SELECT words FROM reflections WHERE user_id = ? AND programme_id = ?").bind(user.id, p.id).first();
   const minWords = cat.completionRules?.reflectionJournalMinWords || 250;
   gates.push({ key: "reflection", label: `Course reflection journal submitted (at least ${minWords} words)${refl ? ` · ${refl.words} words` : ""}`, ok: !!refl && refl.words >= minWords });
@@ -477,7 +488,7 @@ async function evaluate(env, user, programmeId) {
   const cert = await env.DB.prepare("SELECT id, issued_at FROM certificates WHERE user_id = ? AND programme_id = ? AND revoked_at IS NULL").bind(user.id, p.id).first();
   const scores = modules.map(m => m.score).filter(x => x != null);
   const moduleAvg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-  return { programme: p, stage, gates, modules, eligible: gates.every(g => g.ok), certificate: cert || null, trcn, settings: s, finalScore, moduleAvg, identity };
+  return { programme: p, stage, gates, modules, eligible: gates.every(g => g.ok), certificate: cert || null, trcn, settings: s, finalScore, moduleAvg, identity, attendance };
 }
 async function issueCertificate(req, env, user) {
   const { programmeId } = await readJson(req);
@@ -501,7 +512,8 @@ async function issueFor(env, user, ev) {
     providerName: s.provider_name, providerId: s.provider_id || "",
     finalAssessmentScore: ev.finalScore, moduleAssessmentAvg: ev.moduleAvg,
     identityVerified: ev.identity ? (ev.identity.status === "VERIFIED" || ev.identity.status === "APPROVED") : null,
-    identityMethod: ev.identity?.method || ""
+    identityMethod: ev.identity?.method || "",
+    attendancePct: ev.attendance?.pct ?? null, studyHours: ev.attendance ? Math.round(ev.attendance.seconds / 360) / 10 : null
   });
   await audit(env, user.email, "certificate.issued", { id, programme: ev.programme.id });
   return id;
@@ -584,6 +596,42 @@ async function dailyDigest(env, force = false) {
     <li><b>${signoffs}</b> SKE learner(s) waiting for tutor sign-off</li></ul>`;
   let sent = 0;
   for (const a of admins) { try { await sendMail(env, a, "TRCN CPD: daily summary", html); sent++; } catch (e) { console.error("digest", e); } }
+  return sent;
+}
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// Reminder emails for learners who stopped partway: at most one every 14 days, at most 4 in all,
+// only after 5 days without study, and never to anyone who turned reminders off on their account page.
+async function sendNudges(env) {
+  const s = await getSettings(env);
+  if (s.nudges === "false") return 0;
+  const t = Date.now(), iso = d => new Date(t - d * 86400_000).toISOString();
+  const rows = (await env.DB.prepare(`SELECT u.*, MAX(p.updated_at) last FROM users u JOIN progress p ON p.user_id = u.id
+    WHERE u.deleted_at IS NULL AND COALESCE(u.reminders, 1) = 1 AND COALESCE(u.nudge_count, 0) < 4 AND (u.nudged_at IS NULL OR u.nudged_at < ?)
+    GROUP BY u.id HAVING last < ? AND last > ? LIMIT 60`).bind(iso(14), iso(5), iso(90)).all()).results || [];
+  const cat = await catalogue(env), site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
+  let sent = 0;
+  for (const u of rows) {
+    let best = null;
+    for (const p of cat.programmes) {
+      const ev = await evaluate(env, u, p.id);
+      if (ev.certificate || !ev.modules.some(m => m.done || m.attended)) continue;
+      const missing = ev.gates.filter(g => !g.ok);
+      if (!best || missing.length < best.missing.length) best = { p, ev, missing };
+    }
+    if (!best) continue;
+    const n = best.missing.length, first = (u.name || "").split(" ")[0] || "there";
+    const html = `<p>Hello ${esc(first)},</p><p>You are <b>${n} requirement${n === 1 ? "" : "s"}</b> away from your certificate for <b>${esc(best.p.title)}</b>.</p>
+      <ul>${best.missing.map(g => `<li>${esc(g.label)}</li>`).join("")}</ul>
+      <p><a href="${site}/#/programme/${best.p.id}" style="background:#0f766e;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Continue where you left off</a></p>
+      <p>Your progress is saved, and the course works on a slow connection. Twenty minutes a day is enough to keep moving.</p>
+      <p style="color:#666;font-size:12px">You get this because you started a course on ${site.replace(/^https?:\/\//, "")}. To stop these reminders, untick "Email reminders" on <a href="${site}/#/account">your account page</a>.</p>`;
+    try {
+      await sendMail(env, u.email, n === 1 ? "One step left for your TRCN CPD certificate" : `You're ${n} steps from your TRCN CPD certificate`, html);
+      await env.DB.prepare("UPDATE users SET nudged_at = ?, nudge_count = COALESCE(nudge_count, 0) + 1 WHERE id = ?").bind(now(), u.id).run();
+      sent++;
+    } catch (e) { console.error("nudge", e); }
+  }
+  if (sent) await audit(env, "system", "nudges.sent", { sent });
   return sent;
 }
 async function storeCertificate(env, userId, base) {
@@ -923,7 +971,7 @@ async function adminLearner(env, id) {
   const statuses = [];
   for (const p of cat.programmes) {
     const ev = await evaluate(env, u, p.id);
-    statuses.push({ id: p.id, title: p.title, eligible: ev.eligible, gates: ev.gates, certificate: ev.certificate, needsSignoff: !!p.needsSignoff });
+    statuses.push({ id: p.id, title: p.title, eligible: ev.eligible, gates: ev.gates, certificate: ev.certificate, needsSignoff: !!p.needsSignoff, attendance: ev.attendance });
   }
   const certs = (await env.DB.prepare("SELECT id, programme_id, issued_at, revoked_at FROM certificates WHERE user_id = ?").bind(id).all()).results || [];
   return { ...(await me(env, u)), programmes: statuses, certificates: certs };
@@ -955,11 +1003,11 @@ async function adminExport(env, url, user, cors) {
   sql += " ORDER BY c.issued_at";
   const rows = (await env.DB.prepare(sql).bind(...args).all()).results || [];
   const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
-  const head = ["provider_id", "provider_name", "teacher_trcn_number", "teacher_name", "teacher_email", "programme_id", "trcn_course_code", "programme_title", "credit_status", "pcu_credits", "calculated_credit_units", "contact_hours", "module_assessment_avg", "final_assessment_score", "identity_verified", "completion_date", "certificate_id", "certificate_hash", "verify_url"];
+  const head = ["provider_id", "provider_name", "teacher_trcn_number", "teacher_name", "teacher_email", "programme_id", "trcn_course_code", "programme_title", "credit_status", "pcu_credits", "calculated_credit_units", "contact_hours", "module_assessment_avg", "final_assessment_score", "attendance_pct", "logged_study_hours", "identity_verified", "completion_date", "certificate_id", "certificate_hash", "verify_url"];
   const lines = [head.join(",")];
   for (const r of rows) {
     const p = JSON.parse(r.payload);
-    lines.push([p.providerId, p.providerName, p.trcnRegNo, p.learnerName, r.email, p.programmeId, p.trcnCourseCode, p.programmeTitle, p.creditStatus, p.credits ?? "", p.calculatedCredits ?? Math.floor(p.contactHours), p.contactHours, p.moduleAssessmentAvg ?? "", p.finalAssessmentScore ?? "", p.identityVerified == null ? "" : p.identityVerified ? `yes (${p.identityMethod})` : "no", (p.completedAt || p.issuedAt).slice(0, 10), r.id, r.hash, `${site}/#/verify/${r.id}`].map(csvCell).join(","));
+    lines.push([p.providerId, p.providerName, p.trcnRegNo, p.learnerName, r.email, p.programmeId, p.trcnCourseCode, p.programmeTitle, p.creditStatus, p.credits ?? "", p.calculatedCredits ?? Math.floor(p.contactHours), p.contactHours, p.moduleAssessmentAvg ?? "", p.finalAssessmentScore ?? "", p.attendancePct ?? "", p.studyHours ?? "", p.identityVerified == null ? "" : p.identityVerified ? `yes (${p.identityMethod})` : "no", (p.completedAt || p.issuedAt).slice(0, 10), r.id, r.hash, `${site}/#/verify/${r.id}`].map(csvCell).join(","));
   }
   if (mark && rows.length) {
     const t = now();
@@ -990,7 +1038,7 @@ async function adminSubmit(env, user) {
 // Router
 // ======================================================================
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(dailyDigest(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(dailyDigest(env).then(() => sendNudges(env)).catch(e => console.error("cron", e))); },
   async fetch(req, env, ctx) {
     const later = (p) => { if (ctx?.waitUntil) ctx.waitUntil(p); };
     const cors = corsFor(req, env);
@@ -1038,7 +1086,7 @@ export default {
       if ((m = path.match(/^\/progress\/(\w+)$/)) && M === "PUT") { const r = await putProgress(req, env, user, m[1]); later(autoComplete(env, user.id)); return ok(r); }
       if ((m = path.match(/^\/programmes\/([\w-]+)\/status$/)) && M === "GET") {
         const ev = await evaluate(env, user, m[1]);
-        return ok({ programmeId: ev.programme.id, stage: ev.stage, gates: ev.gates, eligible: ev.eligible, certificate: ev.certificate, modules: ev.modules });
+        return ok({ programmeId: ev.programme.id, stage: ev.stage, gates: ev.gates, eligible: ev.eligible, certificate: ev.certificate, modules: ev.modules, attendance: ev.attendance, trcn: ev.trcn ? { reg_no: ev.trcn.reg_no, found: !!ev.trcn.found } : null });
       }
       if ((m = path.match(/^\/programmes\/([\w-]+)\/assessment\/start$/)) && M === "POST") return ok(await startAssessment(env, user, m[1]));
       if ((m = path.match(/^\/programmes\/([\w-]+)\/assessment$/)) && M === "GET") return ok(await assessmentHistory(env, user, m[1]));
@@ -1069,6 +1117,7 @@ export default {
         if (path === "/admin/export.csv" && M === "GET") return await adminExport(env, url, user, cors);
         if (path === "/admin/trcn-submit" && M === "POST") return ok(await adminSubmit(env, user));
         if (path === "/admin/identity" && M === "POST") { const b = await req.clone().json().catch(() => ({})); const r = await adminIdentity(req, env, user); later(autoComplete(env, str(b.userId, 40))); return ok(r); }
+        if (path === "/admin/nudges" && M === "POST") return ok({ ok: true, sent: await sendNudges(env) });
         if (path === "/admin/digest" && M === "POST") { return ok({ ok: true, sent: await dailyDigest(env, true) }); }
         if (path === "/admin/evaluations" && M === "GET") return ok(await adminEvaluations(env));
         if (path === "/admin/audit" && M === "GET") return ok({ audit: (await env.DB.prepare("SELECT * FROM audit ORDER BY id DESC LIMIT 200").all()).results || [] });
