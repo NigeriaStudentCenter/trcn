@@ -117,32 +117,68 @@ function corsFor(req, env) {
 }
 
 // Fixed-window rate limit kept in D1, so it holds across Worker instances.
-// ---------- Natural voice for the video simulations ----------
-// Each line is spoken once by Microsoft Azure's neural Nigerian English voice (en-NG-EzinneNeural), stored in
-// D1, and served from there (and from browsers' caches) for ever after, so each sentence is paid for only once.
-// Needs the Worker secret AZURE_SPEECH_KEY and the variable AZURE_SPEECH_REGION (e.g. "westeurope").
-const TTS_VOICES = { ezinne: "en-NG-EzinneNeural" };
+// ---------- Natural voices for the video simulations ----------
+// Each line is spoken once by a neural voice, stored in D1 and served from there (and from browsers' caches) for
+// ever after, so each sentence is paid for only once.
+//   English: Microsoft Azure "Ezinne" (en-NG-EzinneNeural)      secrets AZURE_SPEECH_KEY, var AZURE_SPEECH_REGION
+//   Hausa, Yoruba, Igbo: Spitch (Nigerian voices)              secret SPITCH_API_KEY
+//                        or Awarri (standard voice per language) secret AWARRI_API_KEY
+const TTS_VOICES = {
+  ezinne: { p: "azure", voice: "en-NG-EzinneNeural" },
+  "spitch-amina": { p: "spitch", lang: "ha", voice: "amina" }, "spitch-zainab": { p: "spitch", lang: "ha", voice: "zainab" },
+  "spitch-sade": { p: "spitch", lang: "yo", voice: "sade" }, "spitch-funmi": { p: "spitch", lang: "yo", voice: "funmi" },
+  "spitch-ngozi": { p: "spitch", lang: "ig", voice: "ngozi" }, "spitch-amara": { p: "spitch", lang: "ig", voice: "amara" },
+  "awarri-ha": { p: "awarri", lang: "hausa" }, "awarri-yo": { p: "awarri", lang: "yoruba" }, "awarri-ig": { p: "awarri", lang: "igbo" }
+};
 const xmlEsc = t => t.replace(/[<>&'"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
+async function synthesize(env, v, text) {
+  if (v.p === "azure") {
+    if (!env.AZURE_SPEECH_KEY) throw new HttpError(503, "The English voice is not set up yet.");
+    const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-NG"><voice name="${v.voice}"><prosody rate="-4%">${xmlEsc(text)}</prosody></voice></speak>`;
+    const r = await fetch(`https://${env.AZURE_SPEECH_REGION || "westeurope"}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: "POST", body: ssml,
+      headers: { "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "trcn-cpd" }
+    });
+    if (!r.ok) { console.error("tts azure", r.status, await r.text().catch(() => "")); throw new HttpError(502, "Voice service unavailable"); }
+    return { buf: new Uint8Array(await r.arrayBuffer()), type: "audio/mpeg" };
+  }
+  if (v.p === "spitch") {
+    if (!env.SPITCH_API_KEY) throw new HttpError(503, "The Spitch voices are not set up yet.");
+    const r = await fetch("https://api.spitch.app/v1/speech", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.SPITCH_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ language: v.lang, voice: v.voice, text, format: "mp3" })
+    });
+    if (!r.ok) { console.error("tts spitch", r.status, await r.text().catch(() => "")); throw new HttpError(r.status === 402 ? 402 : 502, r.status === 402 ? "Voice credit used up" : "Voice service unavailable"); }
+    return { buf: new Uint8Array(await r.arrayBuffer()), type: r.headers.get("content-type") || "audio/mpeg" };
+  }
+  if (v.p === "awarri") {
+    if (!env.AWARRI_API_KEY) throw new HttpError(503, "The Awarri voices are not set up yet.");
+    const r = await fetch("https://api.studio.awarri.com/v1/voice/tts/synthesize", {
+      method: "POST",
+      headers: { "X-API-Key": env.AWARRI_API_KEY, "X-Idempotency-Key": crypto.randomUUID(), "Content-Type": "application/json" },
+      body: JSON.stringify({ text, language: v.lang })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.audioUrl) { console.error("tts awarri", r.status, JSON.stringify(j).slice(0, 300)); throw new HttpError(r.status === 400 ? 402 : 502, j.errorCode === "INSUFFICIENT_CREDITS" ? "Voice credit used up" : "Voice service unavailable"); }
+    const a = await fetch(j.audioUrl);
+    if (!a.ok) throw new HttpError(502, "Voice service unavailable");
+    return { buf: new Uint8Array(await a.arrayBuffer()), type: a.headers.get("content-type") || "audio/mpeg" };
+  }
+  throw new HttpError(400, "Unknown voice");
+}
 async function tts(req, env, url, cors) {
   const text = String(url.searchParams.get("t") || "").replace(/\s+/g, " ").trim().slice(0, 700);
-  const voice = TTS_VOICES[url.searchParams.get("v") || "ezinne"];
-  if (!text || !voice) throw new HttpError(400, "Missing text");
-  const id = await sha256(`${voice}|${text}`);
-  const send = buf => new Response(buf, { headers: { ...cors, "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+  const key = url.searchParams.get("v") || "ezinne", v = TTS_VOICES[key];
+  if (!text || !v) throw new HttpError(400, "Missing text or unknown voice");
+  const id = await sha256(`${v.voice || key}|${text}`);   // Ezinne keeps its earlier cache key
+  const send = (buf, type = "audio/mpeg") => new Response(buf, { headers: { ...cors, "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" } });
   const row = await env.DB.prepare("SELECT audio FROM tts_cache WHERE id = ?").bind(id).first();
   if (row?.audio?.length || row?.audio?.byteLength) return send(new Uint8Array(row.audio));
-  if (!env.AZURE_SPEECH_KEY) throw new HttpError(503, "The natural voice is not set up yet.");
   await rateLimit(env, `tts:${req.headers.get("CF-Connecting-IP") || "?"}`, 400, 3600);
-  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-NG"><voice name="${voice}"><prosody rate="-4%">${xmlEsc(text)}</prosody></voice></speak>`;
-  const r = await fetch(`https://${env.AZURE_SPEECH_REGION || "westeurope"}.tts.speech.microsoft.com/cognitiveservices/v1`, {
-    method: "POST",
-    headers: { "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "trcn-cpd" },
-    body: ssml
-  });
-  if (!r.ok) { console.error("tts", r.status, await r.text().catch(() => "")); throw new HttpError(502, "Voice service unavailable"); }
-  const buf = new Uint8Array(await r.arrayBuffer());
-  await env.DB.prepare("INSERT OR IGNORE INTO tts_cache (id, audio, chars, created_at) VALUES (?, ?, ?, ?)").bind(id, buf, text.length, now()).run();
-  return send(buf);
+  const out = await synthesize(env, v, text);
+  await env.DB.prepare("INSERT OR IGNORE INTO tts_cache (id, audio, chars, created_at) VALUES (?, ?, ?, ?)").bind(id, out.buf, text.length, now()).run();
+  return send(out.buf, out.type);
 }
 
 async function rateLimit(env, key, max, windowSec) {
@@ -1078,7 +1114,7 @@ export default {
     const ok = data => new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors } });
     const M = req.method;
     try {
-      if (path === "/health") return ok({ ok: true, provider: env.PROVIDER || "anthropic", model: env.MODEL || null, lms: !!env.DB, email: !!env.MAIL_PROVIDER, voice: !!env.AZURE_SPEECH_KEY });
+      if (path === "/health") return ok({ ok: true, provider: env.PROVIDER || "anthropic", model: env.MODEL || null, lms: !!env.DB, email: !!env.MAIL_PROVIDER, voice: !!env.AZURE_SPEECH_KEY, voices: { en: !!env.AZURE_SPEECH_KEY, spitch: !!env.SPITCH_API_KEY, awarri: !!env.AWARRI_API_KEY } });
       if (path === "/tts" && M === "GET") { if (!env.DB) throw new HttpError(503, "Not available"); await ensureSchema(env); return await tts(req, env, url, cors); }
       if (path === "/chat" && M === "POST") {
         if (limitedMem(ip, Number(env.RATE_PER_MIN || 20))) throw new HttpError(429, "Too many requests. Please wait a minute.");

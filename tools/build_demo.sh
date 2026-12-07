@@ -34,12 +34,16 @@ window.TRCN_CONFIG = {
   lms: false,
   fullCourseUrl: "https://trcncpd.com",
   demoUrl: "https://trcn.bsoedu.org",
-  aiEndpoint: ""
+  aiEndpoint: "",
+  naturalVoices: NATURAL_VOICES
 };
 CFG
 # keep the same AI endpoint as the full site
 EP=$(sed -n 's/.*aiEndpoint: *"\([^"]*\)".*/\1/p' config.js)
 sed -i "s#aiEndpoint: \"\"#aiEndpoint: \"$EP\"#" dist-demo/config.js
+# and the same simulation voices
+NV=$(sed -n 's/.*naturalVoices: *\({[^}]*}\).*/\1/p' config.js)
+sed -i "s#NATURAL_VOICES#${NV:-{\}}#" dist-demo/config.js
 echo "trcn.bsoedu.org" > dist-demo/CNAME
 touch dist-demo/.nojekyll
 cp tools/demo-README.md dist-demo/README.md
