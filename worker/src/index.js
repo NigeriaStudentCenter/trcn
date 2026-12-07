@@ -16,6 +16,8 @@
 //  MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET   for Microsoft 365 (Graph Mail.Send)
 //  RESEND_API_KEY     for Resend
 //  TRCN_SUBMIT_URL, TRCN_SUBMIT_KEY   optional: only if TRCN gives you an API for submitting completions
+//  SMILE_ID_PARTNER_ID, SMILE_ID_API_KEY (Secret), SMILE_ID_ENV ("live"|"sandbox")   one-time NIN/BVN identity check
+//  MOCK_ID            "true" only for local testing of the identity check
 //  DEV_SHOW_CODE, MOCK_GRADER   "true" only for local testing
 
 // ======================================================================
@@ -157,6 +159,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, user_id TEXT, programme_id TEXT, questions TEXT, started_at TEXT, expires_at INTEGER, submitted_at TEXT, score INTEGER, details TEXT)`,
   `CREATE TABLE IF NOT EXISTS reflections (user_id TEXT, programme_id TEXT, text TEXT, words INTEGER, updated_at TEXT, PRIMARY KEY (user_id, programme_id))`,
   `CREATE TABLE IF NOT EXISTS evaluations (user_id TEXT, programme_id TEXT, ratings TEXT, comment TEXT, created_at TEXT, PRIMARY KEY (user_id, programme_id))`,
+  `CREATE TABLE IF NOT EXISTS identity_checks (user_id TEXT PRIMARY KEY, id_type TEXT, status TEXT, resolved_name TEXT, trcn_name_match INTEGER, method TEXT, reviewer TEXT, note TEXT, attempts INTEGER, checked_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS mcpd_log (id TEXT PRIMARY KEY, user_id TEXT, title TEXT, category TEXT, provider TEXT, activity_date TEXT, hours REAL, evidence TEXT, created_at TEXT)`
 ];
 const MIGRATIONS = [`ALTER TABLE users ADD COLUMN level TEXT`];
@@ -178,7 +181,8 @@ const DEFAULT_SETTINGS = {
   pass_mark: "70",            // % needed in the final assessment (TRCN MCPD portal rule)
   credit_rate: "1",           // TRCN formula: credit units = hours of qualitative training (1 per hour)
   cap_SHORT_TERM: "", cap_MEDIUM_TERM: "", cap_LONG_TERM: "", cap_STAKEHOLDER: "",
-  require_trcn: "true"        // learner's TRCN registration must be found before a certificate
+  require_trcn: "true",       // learner's TRCN registration must be found before a certificate
+  require_identity: "true"    // one-time NIN/BVN check before a certificate (only enforced once Smile ID is connected)
 };
 async function getSettings(env) {
   const rows = (await env.DB.prepare("SELECT key, value FROM settings").all()).results || [];
@@ -365,11 +369,15 @@ async function checkTrcn(req, env, user) {
 // ======================================================================
 async function me(env, user) {
   const trcn = await env.DB.prepare("SELECT * FROM user_trcn WHERE user_id = ?").bind(user.id).first();
-  return { user: { id: user.id, email: user.email, name: user.name || "", phone: user.phone || "", state: user.state || "", school: user.school || "", level: user.level || "", isAdmin: user.isAdmin }, trcn: trcn || null };
+  const identity = env.DB ? await identityStatus(env, user.id) : null;
+  return { user: { id: user.id, email: user.email, name: user.name || "", phone: user.phone || "", state: user.state || "", school: user.school || "", level: user.level || "", isAdmin: user.isAdmin }, trcn: trcn || null, identity };
 }
 async function updateMe(req, env, user) {
   const b = await readJson(req);
   const level = ["Primary", "Secondary", "Tertiary"].includes(b.level) ? b.level : "";
+  const idc = await env.DB.prepare("SELECT status FROM identity_checks WHERE user_id = ?").bind(user.id).first();
+  if (idc && (idc.status === "VERIFIED" || idc.status === "APPROVED") && user.name && str(b.name, 120) !== user.name)
+    throw new HttpError(400, "Your name is locked because your identity has been confirmed. Contact the course provider if it needs correcting.");
   await env.DB.prepare("UPDATE users SET name = ?, phone = ?, state = ?, school = ?, level = ? WHERE id = ?")
     .bind(str(b.name, 120), str(b.phone, 30), str(b.state, 40), str(b.school, 160), level, user.id).run();
   return me(env, { ...user, name: str(b.name, 120), phone: str(b.phone, 30), state: str(b.state, 40), school: str(b.school, 160), level });
@@ -381,6 +389,7 @@ async function deleteMe(env, user) {
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
     env.DB.prepare("DELETE FROM user_trcn WHERE user_id = ?").bind(user.id),
     env.DB.prepare("DELETE FROM mcpd_log WHERE user_id = ?").bind(user.id),
+    env.DB.prepare("DELETE FROM identity_checks WHERE user_id = ?").bind(user.id),
     env.DB.prepare("UPDATE users SET email = ?, name = '', phone = '', state = '', school = '', deleted_at = ? WHERE id = ?").bind(`deleted-${user.id}`, now(), user.id)
   ]);
   await audit(env, user.id, "user.deleted", {});
@@ -426,6 +435,12 @@ async function evaluate(env, user, programmeId) {
   const gates = [];
   gates.push({ key: "profile", label: "Your full name is on your profile", ok: !!(user.name && user.name.trim().length > 2) });
   if (s.require_trcn !== "false") gates.push({ key: "trcn", label: "Your TRCN registration is confirmed on the TRCN register", ok: !!trcn?.found });
+  let identity = null;
+  if (s.require_identity !== "false" && identityLive(env)) {
+    identity = await env.DB.prepare("SELECT status, method FROM identity_checks WHERE user_id = ?").bind(user.id).first();
+    const st = identity?.status;
+    gates.push({ key: "identity", label: `Your identity is confirmed once with your NIN or BVN${st === "NEEDS_REVIEW" ? " · waiting for the provider to review a name difference" : st === "FAILED" ? " · last check did not match" : ""}`, ok: st === "VERIFIED" || st === "APPROVED" });
+  }
   let modules, stage = "Beginner";
   if (p.course === "ske") {
     const done = new Set(prog.ske?.data?.done || []);
@@ -460,7 +475,7 @@ async function evaluate(env, user, programmeId) {
   const cert = await env.DB.prepare("SELECT id, issued_at FROM certificates WHERE user_id = ? AND programme_id = ? AND revoked_at IS NULL").bind(user.id, p.id).first();
   const scores = modules.map(m => m.score).filter(x => x != null);
   const moduleAvg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-  return { programme: p, stage, gates, modules, eligible: gates.every(g => g.ok), certificate: cert || null, trcn, settings: s, finalScore, moduleAvg };
+  return { programme: p, stage, gates, modules, eligible: gates.every(g => g.ok), certificate: cert || null, trcn, settings: s, finalScore, moduleAvg, identity };
 }
 async function issueCertificate(req, env, user) {
   const { programmeId } = await readJson(req);
@@ -478,7 +493,9 @@ async function issueCertificate(req, env, user) {
     contactHours: stageHours, calculatedCredits: Math.floor(stageHours * (Number(s.credit_rate) || 1)),
     credits: pv.approvedCredits, creditStatus: pv.approvedCredits != null ? "APPROVED" : "PENDING_TRCN_APPROVAL",
     providerName: s.provider_name, providerId: s.provider_id || "",
-    finalAssessmentScore: ev.finalScore, moduleAssessmentAvg: ev.moduleAvg
+    finalAssessmentScore: ev.finalScore, moduleAssessmentAvg: ev.moduleAvg,
+    identityVerified: ev.identity ? (ev.identity.status === "VERIFIED" || ev.identity.status === "APPROVED") : null,
+    identityMethod: ev.identity?.method || ""
   });
   await audit(env, user.email, "certificate.issued", { id, programme: ev.programme.id });
   return { certificate: await certView(env, id) };
@@ -518,6 +535,98 @@ async function certView(env, id) {
   const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
   const expected = (await hmac(env.CERT_SECRET || "dev-secret", c.payload)).slice(0, 32);
   return { ...payload, hash: c.hash, intact: expected === c.hash, revoked: !!c.revoked_at, revokeReason: c.revoke_reason || "", verifyUrl: `${site}/#/verify/${c.id}` };
+}
+
+// ======================================================================
+// One-time identity check (NIN or BVN via Smile ID Basic KYC), ported from EstateCopilot.
+// The NIN/BVN is sent straight to Smile ID (a licensed KYC provider) for one lookup and is never
+// stored, logged or returned. BVN storage is restricted to licensed institutions (CBN), and the
+// NDPA 2023 requires data minimisation: only the outcome and a display-safe name are kept.
+// ======================================================================
+const nameParts = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’-]/g, "").replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+function namesMatch(a, b) {
+  const A = new Set(nameParts(a)), B = new Set(nameParts(b));
+  if (!A.size || !B.size) return false;
+  if (A.size === 1 || B.size === 1) return A.size === 1 && B.size === 1 && [...A][0] === [...B][0];
+  let common = 0; for (const t of A) if (B.has(t)) common++;
+  return common >= 2;
+}
+const smileConfigured = env => !!(env.SMILE_ID_PARTNER_ID && env.SMILE_ID_API_KEY);
+const identityLive = env => env.MOCK_ID === "true" || smileConfigured(env);
+async function smileVerify(env, idType, idNumber, fullName) {
+  if (env.MOCK_ID === "true") { // local testing: numbers ending in an even digit verify
+    const ok = Number(idNumber.slice(-1)) % 2 === 0;
+    return ok ? { status: "VERIFIED", matchedName: fullName } : { status: "FAILED", reason: "ID is valid but the name does not match (test mode)" };
+  }
+  if (!smileConfigured(env)) return { errored: true, reason: "Identity checks are not switched on yet." };
+  const timestamp = new Date().toISOString();
+  const key = await crypto.subtle.importKey("raw", enc.encode(env.SMILE_ID_API_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(timestamp + String(env.SMILE_ID_PARTNER_ID) + "sid_request")))));
+  const parts = fullName.trim().split(/\s+/);
+  const base = (env.SMILE_ID_ENV || "live").toLowerCase() === "sandbox" ? "https://testapi.smileidentity.com/v1" : "https://api.smileidentity.com/v1";
+  let data;
+  try {
+    const r = await fetch(`${base}/id_verification`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        partner_id: String(env.SMILE_ID_PARTNER_ID), signature: sig, timestamp, country: "NG",
+        id_type: idType === "NIN" ? (env.SMILE_ID_NIN_ID_TYPE || "NIN_V2") : (env.SMILE_ID_BVN_ID_TYPE || "BVN"),
+        id_number: idNumber, first_name: parts[0], last_name: parts.length > 1 ? parts.slice(1).join(" ") : parts[0],
+        partner_params: { job_id: crypto.randomUUID(), user_id: crypto.randomUUID(), job_type: 5 }
+      })
+    });
+    const text = await r.text();
+    data = text ? JSON.parse(text) : {};
+    if (!r.ok) return { errored: true, reason: `The identity service returned an error (${r.status}). Please try again later.` };
+  } catch { return { errored: true, reason: "Could not reach the identity service. Please try again later." }; }
+  const idOk = data.Actions?.Verify_ID_Number === "Verified";
+  const names = data.Actions?.Names ?? "Not Applicable";
+  const matchedName = data.FullName ?? data.full_name ?? ([data.first_name, data.last_name].filter(Boolean).join(" ") || undefined);
+  if (idOk && names !== "No Match") return { status: "VERIFIED", matchedName };
+  return { status: "FAILED", reason: names === "No Match" ? "The ID number is valid, but the name on it does not match the name on your profile." : (data.ResultText || "The ID number could not be verified.") };
+}
+async function identityStatus(env, userId) {
+  const row = await env.DB.prepare("SELECT id_type, status, resolved_name, trcn_name_match, method, note, attempts, checked_at FROM identity_checks WHERE user_id = ?").bind(userId).first();
+  return { live: identityLive(env), check: row || null };
+}
+async function checkIdentity(req, env, user) {
+  const b = await readJson(req);
+  const idType = b.idType === "BVN" ? "BVN" : b.idType === "NIN" ? "NIN" : null;
+  const idNumber = String(b.idNumber || "").replace(/\D/g, "");
+  if (!idType) throw new HttpError(400, "Choose NIN or BVN.");
+  if (idNumber.length !== 11) throw new HttpError(400, "A NIN or BVN has 11 digits.");
+  if (b.consent !== true) throw new HttpError(400, "Please tick the consent box to continue.");
+  if (!user.name || nameParts(user.name).length < 2) throw new HttpError(400, "Add your full name (first and last name) to your profile first.");
+  const existing = await env.DB.prepare("SELECT * FROM identity_checks WHERE user_id = ?").bind(user.id).first();
+  if (existing && (existing.status === "VERIFIED" || existing.status === "APPROVED")) return identityStatus(env, user.id);
+  if ((existing?.attempts || 0) >= 3) throw new HttpError(429, "You have used all 3 identity check attempts. Please contact the course provider to verify your identity another way.");
+  await rateLimit(env, `idv:${user.id}`, 2, 3600);
+  const res = await smileVerify(env, idType, idNumber, user.name);
+  if (res.errored) throw new HttpError(502, res.reason); // not counted as a failed attempt
+  const trcn = await env.DB.prepare("SELECT found, name_on_register FROM user_trcn WHERE user_id = ?").bind(user.id).first();
+  const resolved = res.matchedName || "";
+  const trcnMatch = trcn?.found && trcn.name_on_register ? (namesMatch(resolved || user.name, trcn.name_on_register) ? 1 : 0) : null;
+  // Verified only when the ID matches the profile name AND (if the TRCN register gave a name) that name too.
+  const status = res.status !== "VERIFIED" ? "FAILED" : trcnMatch === 0 ? "NEEDS_REVIEW" : "VERIFIED";
+  await env.DB.prepare(`INSERT INTO identity_checks (user_id, id_type, status, resolved_name, trcn_name_match, method, note, attempts, checked_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?) ON CONFLICT(user_id) DO UPDATE SET id_type = excluded.id_type, status = excluded.status, resolved_name = excluded.resolved_name,
+    trcn_name_match = excluded.trcn_name_match, method = excluded.method, note = excluded.note, attempts = identity_checks.attempts + 1, checked_at = excluded.checked_at`)
+    .bind(user.id, idType, status, str(resolved, 120), trcnMatch, idType, status === "FAILED" ? str(res.reason, 300) : status === "NEEDS_REVIEW" ? "Name on the ID does not match the name on the TRCN register" : "", now()).run();
+  await audit(env, user.email, "identity.check", { idType, status }); // the ID number is never logged
+  return identityStatus(env, user.id);
+}
+async function adminIdentity(req, env, admin) {
+  const b = await readJson(req);
+  const uid = str(b.userId, 40);
+  if (!await env.DB.prepare("SELECT 1 FROM users WHERE id = ?").bind(uid).first()) throw new HttpError(404, "Not found");
+  if (b.action === "reset") await env.DB.prepare("DELETE FROM identity_checks WHERE user_id = ?").bind(uid).run();
+  else {
+    await env.DB.prepare(`INSERT INTO identity_checks (user_id, id_type, status, method, reviewer, note, attempts, checked_at) VALUES (?, 'MANUAL', 'APPROVED', 'MANUAL', ?, ?, 0, ?)
+      ON CONFLICT(user_id) DO UPDATE SET status = 'APPROVED', method = CASE WHEN identity_checks.status = 'NEEDS_REVIEW' THEN identity_checks.method || '+REVIEW' ELSE 'MANUAL' END, reviewer = excluded.reviewer, note = excluded.note, checked_at = excluded.checked_at`)
+      .bind(uid, admin.email, str(b.note, 300) || "Identity confirmed by the provider", now()).run();
+  }
+  await audit(env, admin.email, `identity.${b.action === "reset" ? "reset" : "approved"}`, { userId: uid });
+  return { ok: true };
 }
 
 // ======================================================================
@@ -682,6 +791,8 @@ async function adminOverview(env) {
     notExported: (await q("SELECT COUNT(*) n FROM certificates WHERE revoked_at IS NULL AND exported_at IS NULL")).n,
     activeLast30: (await env.DB.prepare("SELECT COUNT(*) n FROM users WHERE last_login > ?").bind(new Date(Date.now() - 30 * 86400_000).toISOString()).first()).n,
     email: (env.MAIL_PROVIDER || "") ? `configured (${env.MAIL_PROVIDER})` : "not configured",
+    identity: smileConfigured(env) ? `Smile ID connected (${(env.SMILE_ID_ENV || "live").toLowerCase()})` : env.MOCK_ID === "true" ? "test mode" : "not connected (add SMILE_ID_PARTNER_ID and SMILE_ID_API_KEY)",
+    identityReview: (await env.DB.prepare("SELECT COUNT(*) n FROM identity_checks WHERE status = 'NEEDS_REVIEW'").first()).n,
     trcnSubmit: env.TRCN_SUBMIT_URL ? "configured" : "not available (use the CSV export for the TRCN MCPD provider portal)"
   };
 }
@@ -713,7 +824,8 @@ async function adminSaveSettings(req, env, user) {
 async function adminLearners(env, url) {
   const q = `%${str(url.searchParams.get("q"), 80).toLowerCase()}%`;
   const rows = (await env.DB.prepare(`SELECT u.id, u.email, u.name, u.state, u.school, u.created_at, u.last_login, t.reg_no, t.found, t.name_on_register, t.licence_status, t.licence_expiry,
-      (SELECT COUNT(*) FROM certificates c WHERE c.user_id = u.id AND c.revoked_at IS NULL) AS certs
+      (SELECT COUNT(*) FROM certificates c WHERE c.user_id = u.id AND c.revoked_at IS NULL) AS certs,
+      (SELECT status FROM identity_checks i WHERE i.user_id = u.id) AS identity
     FROM users u LEFT JOIN user_trcn t ON t.user_id = u.id WHERE u.deleted_at IS NULL AND (LOWER(u.email) LIKE ? OR LOWER(IFNULL(u.name,'')) LIKE ? OR LOWER(IFNULL(t.reg_no,'')) LIKE ?)
     ORDER BY u.last_login DESC LIMIT 200`).bind(q, q, q).all()).results || [];
   return { learners: rows };
@@ -757,11 +869,11 @@ async function adminExport(env, url, user, cors) {
   sql += " ORDER BY c.issued_at";
   const rows = (await env.DB.prepare(sql).bind(...args).all()).results || [];
   const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
-  const head = ["provider_id", "provider_name", "teacher_trcn_number", "teacher_name", "teacher_email", "programme_id", "trcn_course_code", "programme_title", "credit_status", "pcu_credits", "calculated_credit_units", "contact_hours", "module_assessment_avg", "final_assessment_score", "completion_date", "certificate_id", "certificate_hash", "verify_url"];
+  const head = ["provider_id", "provider_name", "teacher_trcn_number", "teacher_name", "teacher_email", "programme_id", "trcn_course_code", "programme_title", "credit_status", "pcu_credits", "calculated_credit_units", "contact_hours", "module_assessment_avg", "final_assessment_score", "identity_verified", "completion_date", "certificate_id", "certificate_hash", "verify_url"];
   const lines = [head.join(",")];
   for (const r of rows) {
     const p = JSON.parse(r.payload);
-    lines.push([p.providerId, p.providerName, p.trcnRegNo, p.learnerName, r.email, p.programmeId, p.trcnCourseCode, p.programmeTitle, p.creditStatus, p.credits ?? "", p.calculatedCredits ?? Math.floor(p.contactHours), p.contactHours, p.moduleAssessmentAvg ?? "", p.finalAssessmentScore ?? "", (p.completedAt || p.issuedAt).slice(0, 10), r.id, r.hash, `${site}/#/verify/${r.id}`].map(csvCell).join(","));
+    lines.push([p.providerId, p.providerName, p.trcnRegNo, p.learnerName, r.email, p.programmeId, p.trcnCourseCode, p.programmeTitle, p.creditStatus, p.credits ?? "", p.calculatedCredits ?? Math.floor(p.contactHours), p.contactHours, p.moduleAssessmentAvg ?? "", p.finalAssessmentScore ?? "", p.identityVerified == null ? "" : p.identityVerified ? `yes (${p.identityMethod})` : "no", (p.completedAt || p.issuedAt).slice(0, 10), r.id, r.hash, `${site}/#/verify/${r.id}`].map(csvCell).join(","));
   }
   if (mark && rows.length) {
     const t = now();
@@ -826,6 +938,8 @@ export default {
       if (path === "/me" && M === "PUT") return ok(await updateMe(req, env, user));
       if (path === "/me" && M === "DELETE") return ok(await deleteMe(env, user));
       if (path === "/me/trcn" && M === "POST") return ok(await checkTrcn(req, env, user));
+      if (path === "/me/identity" && M === "GET") return ok(await identityStatus(env, user.id));
+      if (path === "/me/identity" && M === "POST") return ok(await checkIdentity(req, env, user));
       if (path === "/me/mcpd" && M === "GET") return ok(await mcpdRecord(env, user));
       if (path === "/me/mcpd" && M === "POST") return ok(await addMcpd(req, env, user));
       if ((m = path.match(/^\/me\/mcpd\/([A-Z0-9]+)$/)) && M === "DELETE") {
@@ -864,6 +978,7 @@ export default {
         if ((m = path.match(/^\/admin\/certificates\/([A-Z0-9-]+)\/revoke$/)) && M === "POST") return ok(await adminRevoke(req, env, user, m[1]));
         if (path === "/admin/export.csv" && M === "GET") return await adminExport(env, url, user, cors);
         if (path === "/admin/trcn-submit" && M === "POST") return ok(await adminSubmit(env, user));
+        if (path === "/admin/identity" && M === "POST") return ok(await adminIdentity(req, env, user));
         if (path === "/admin/evaluations" && M === "GET") return ok(await adminEvaluations(env));
         if (path === "/admin/audit" && M === "GET") return ok({ audit: (await env.DB.prepare("SELECT * FROM audit ORDER BY id DESC LIMIT 200").all()).results || [] });
       }
