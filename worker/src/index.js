@@ -167,9 +167,119 @@ async function synthesize(env, v, text) {
   }
   throw new HttpError(400, "Unknown voice");
 }
+async function cloneLangs(env) {
+  try { if (!env.DB) return []; await ensureSchema(env); const s = await getSettings(env); return s.clone_voice_id ? String(s.clone_use || "").split(",").map(x => x.trim()).filter(x => /^(en|ha|yo|ig)$/.test(x)) : []; }
+  catch { return []; }
+}
+// The provider's own voice, cloned once with Spitch from a short recording uploaded on the admin Settings page.
+// It can speak every language: clone-en, clone-ha, clone-yo, clone-ig.
+async function cloneVoice(env, key) {
+  const m = /^clone-(en|ha|yo|ig)$/.exec(key); if (!m) return null;
+  const id = (await getSettings(env)).clone_voice_id;
+  return id ? { p: "spitch", lang: m[1], voice: id } : null;
+}
+async function adminVoiceClone(req, env, user) {
+  if (!env.SPITCH_API_KEY) throw new HttpError(503, "Add the Spitch key first.");
+  const f = await req.formData();
+  const audio = f.get("audio"), transcript = str(f.get("transcript"), 2000), lang = str(f.get("language"), 5);
+  if (!audio || typeof audio === "string" || audio.size < 1000) throw new HttpError(400, "Choose a recording of your voice.");
+  if (audio.size > 10 * 1024 * 1024) throw new HttpError(400, "The recording must be under 10 MB.");
+  if (!transcript) throw new HttpError(400, "Type exactly what you say in the recording.");
+  if (f.get("consent") !== "true") throw new HttpError(400, "Please confirm this is your own voice.");
+  const out = new FormData();
+  out.append("audio", audio, audio.name || "voice.wav");
+  out.append("transcript", transcript); out.append("name", str(f.get("name"), 120) || "Course narrator");
+  out.append("consent", "true"); if (lang) out.append("language", lang);
+  const r = await fetch("https://api.spitch.app/v1/voices", { method: "POST", headers: { Authorization: `Bearer ${env.SPITCH_API_KEY}` }, body: out });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.voice_id) { console.error("clone", r.status, JSON.stringify(j).slice(0, 300)); throw new HttpError(502, j.detail?.[0]?.msg || j.message || j.error || "Spitch could not create the voice. Check the recording is 2–30 seconds of clear speech."); }
+  await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('clone_voice_id', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(j.voice_id).run();
+  await audit(env, user.email, "voice.cloned", { voice_id: j.voice_id, language: lang });
+  return { ok: true, voice_id: j.voice_id, status: j.status };
+}
+// ---------- Marketing narration and avatar videos ----------
+// A script of up to 2,500 characters is read sentence by sentence (each sentence cached like simulation lines),
+// joined into one MP3 and kept in D1 under an unguessable id, so HeyGen (or anyone with the link) can fetch it.
+const NARRATION_VOICES = /^(ezinne|spitch-[a-z]+|clone-(en|ha|yo|ig))$/;
+function sentences(text, max = 600) {
+  const parts = text.replace(/\s+/g, " ").trim().match(/[^.!?…]+[.!?…]+["'”’)]*\s*|[^.!?…]+$/g) || [];
+  const out = []; let cur = "";
+  for (const p of parts) {
+    if ((cur + p).length > max && cur) { out.push(cur.trim()); cur = ""; }
+    if (p.length > max) { for (let i = 0; i < p.length; i += max) out.push(p.slice(i, i + max).trim()); continue; }
+    cur += p;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+async function adminNarrate(req, env, user) {
+  const b = await readJson(req);
+  const text = str(b.text, 2500), key = str(b.voice, 40), title = str(b.title, 120) || "Narration";
+  if (!text) throw new HttpError(400, "Type or paste the script first.");
+  if (!NARRATION_VOICES.test(key)) throw new HttpError(400, "Choose a voice.");
+  const v = TTS_VOICES[key] || await cloneVoice(env, key);
+  if (!v) throw new HttpError(400, "Your own voice is not set up yet. Upload a recording first.");
+  const chunks = [];
+  for (const sentence of sentences(text)) {
+    const id = await sha256(`${v.voice || key}|${sentence}`);
+    const row = await env.DB.prepare("SELECT audio FROM tts_cache WHERE id = ?").bind(id).first();
+    let buf = row?.audio ? new Uint8Array(row.audio) : null;
+    if (!buf?.length) {
+      buf = (await synthesize(env, v, sentence)).buf;
+      await env.DB.prepare("INSERT OR IGNORE INTO tts_cache (id, audio, chars, created_at) VALUES (?, ?, ?, ?)").bind(id, buf, sentence.length, now()).run();
+    }
+    chunks.push(buf);
+  }
+  const size = chunks.reduce((a, c) => a + c.length, 0);
+  if (size > 1_900_000) throw new HttpError(400, "The narration is too long for one file. Split the script into two parts.");
+  const all = new Uint8Array(size); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const mid = crypto.randomUUID().replace(/-/g, "");
+  await env.DB.prepare("INSERT INTO media (id, audio, type, chars, voice, lang, title, created_at) VALUES (?, ?, 'audio/mpeg', ?, ?, ?, ?, ?)").bind(mid, all, text.length, key, v.lang || "en", title, now()).run();
+  await audit(env, user.email, "narration.created", { id: mid, voice: key, chars: text.length });
+  const base = new URL(req.url).origin;
+  return { id: mid, url: `${base}/media/${mid}.mp3`, seconds: Math.round(size / 6000), parts: chunks.length };
+}
+async function media(env, id, cors) {
+  const row = await env.DB.prepare("SELECT audio, type FROM media WHERE id = ?").bind(id).first();
+  if (!row?.audio) throw new HttpError(404, "Not found");
+  return new Response(new Uint8Array(row.audio), { headers: { ...cors, "Content-Type": row.type || "audio/mpeg", "Cache-Control": "public, max-age=31536000, immutable", "Content-Disposition": `inline; filename="narration-${id.slice(0, 8)}.mp3"` } });
+}
+async function adminMediaList(env) {
+  const rows = (await env.DB.prepare("SELECT id, chars, voice, lang, title, video_id, created_at FROM media ORDER BY created_at DESC LIMIT 30").all()).results || [];
+  return { items: rows };
+}
+// HeyGen: lip-sync a narration onto the provider's avatar. Needs the Worker secret HEYGEN_API_KEY and the
+// avatar id (saved in admin Settings). Rendering takes a few minutes; the admin page checks back for the link.
+async function adminHeygenCreate(req, env, user) {
+  if (!env.HEYGEN_API_KEY) throw new HttpError(503, "Add your HeyGen API key to the Worker first (HEYGEN_API_KEY).");
+  const b = await readJson(req);
+  const s = await getSettings(env);
+  const avatar = str(b.avatarId, 120) || s.heygen_avatar_id;
+  if (!avatar) throw new HttpError(400, "Enter your HeyGen avatar ID.");
+  const m = await env.DB.prepare("SELECT id, title FROM media WHERE id = ?").bind(str(b.mediaId, 40)).first();
+  if (!m) throw new HttpError(404, "Narration not found.");
+  const base = new URL(req.url).origin;
+  const body = { type: "avatar", avatar_id: avatar, audio_url: `${base}/media/${m.id}.mp3`, title: m.title || "TRCN CPD", aspect_ratio: str(b.aspect, 10) || "auto", resolution: "1080p" };
+  const r = await fetch("https://api.heygen.com/v3/videos", { method: "POST", headers: { "X-Api-Key": env.HEYGEN_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  const vid = j.data?.video_id || j.video_id || j.data?.id || j.id;
+  if (!r.ok || !vid) { console.error("heygen", r.status, JSON.stringify(j).slice(0, 400)); throw new HttpError(502, j.error?.message || j.message || `HeyGen refused the request (${r.status}). Check the avatar ID and your HeyGen API credit.`); }
+  await env.DB.prepare("UPDATE media SET video_id = ? WHERE id = ?").bind(vid, m.id).run();
+  if (avatar !== s.heygen_avatar_id) await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('heygen_avatar_id', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(avatar).run();
+  await audit(env, user.email, "heygen.video", { media: m.id, video: vid });
+  return { videoId: vid };
+}
+async function adminHeygenStatus(env, id) {
+  if (!env.HEYGEN_API_KEY) throw new HttpError(503, "HeyGen is not set up.");
+  const r = await fetch(`https://api.heygen.com/v3/videos/${encodeURIComponent(id)}`, { headers: { "X-Api-Key": env.HEYGEN_API_KEY } });
+  const j = await r.json().catch(() => ({}));
+  const d = j.data || j;
+  return { status: d.status || (r.ok ? "processing" : "error"), videoUrl: d.video_url || d.url || null, error: d.error?.message || d.error || null };
+}
+
 async function tts(req, env, url, cors) {
   const text = String(url.searchParams.get("t") || "").replace(/\s+/g, " ").trim().slice(0, 700);
-  const key = url.searchParams.get("v") || "ezinne", v = TTS_VOICES[key];
+  const key = url.searchParams.get("v") || "ezinne", v = TTS_VOICES[key] || await cloneVoice(env, key);
   if (!text || !v) throw new HttpError(400, "Missing text or unknown voice");
   const id = await sha256(`${v.voice || key}|${text}`);   // Ezinne keeps its earlier cache key
   const send = (buf, type = "audio/mpeg") => new Response(buf, { headers: { ...cors, "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" } });
@@ -221,6 +331,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, actor TEXT, action TEXT, detail TEXT)`,
   `CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, count INTEGER, window_start INTEGER)`,
   `CREATE TABLE IF NOT EXISTS tts_cache (id TEXT PRIMARY KEY, audio BLOB, chars INTEGER, created_at TEXT)`,
+  `CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, audio BLOB, type TEXT, chars INTEGER, voice TEXT, lang TEXT, title TEXT, video_id TEXT, created_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, user_id TEXT, programme_id TEXT, questions TEXT, started_at TEXT, expires_at INTEGER, submitted_at TEXT, score INTEGER, details TEXT)`,
   `CREATE TABLE IF NOT EXISTS reflections (user_id TEXT, programme_id TEXT, text TEXT, words INTEGER, updated_at TEXT, PRIMARY KEY (user_id, programme_id))`,
   `CREATE TABLE IF NOT EXISTS evaluations (user_id TEXT, programme_id TEXT, ratings TEXT, comment TEXT, created_at TEXT, PRIMARY KEY (user_id, programme_id))`,
@@ -243,6 +354,7 @@ async function ensureSchema(env) {
 const DEFAULT_SETTINGS = {
   provider_name: "TRCN CPD (trcncpd.com)",
   attendance_minutes: "20", min_attendance: "0", nudges: "true",
+  clone_voice_id: "", clone_use: "", heygen_avatar_id: "",   // the provider's own cloned voice (Spitch) and the languages it narrates, e.g. "en,yo"
   provider_id: "",            // TRCN MCPD Provider Accreditation number, entered by the admin
   pass_mark: "70",            // % needed in the final assessment (TRCN MCPD portal rule)
   credit_rate: "1",           // TRCN formula: credit units = hours of qualitative training (1 per hour)
@@ -1114,7 +1226,9 @@ export default {
     const ok = data => new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors } });
     const M = req.method;
     try {
-      if (path === "/health") return ok({ ok: true, provider: env.PROVIDER || "anthropic", model: env.MODEL || null, lms: !!env.DB, email: !!env.MAIL_PROVIDER, voice: !!env.AZURE_SPEECH_KEY, voices: { en: !!env.AZURE_SPEECH_KEY, spitch: !!env.SPITCH_API_KEY, awarri: !!env.AWARRI_API_KEY } });
+      if (path === "/health") return ok({ ok: true, provider: env.PROVIDER || "anthropic", model: env.MODEL || null, lms: !!env.DB, email: !!env.MAIL_PROVIDER, voice: !!env.AZURE_SPEECH_KEY, voices: { en: !!env.AZURE_SPEECH_KEY, spitch: !!env.SPITCH_API_KEY, awarri: !!env.AWARRI_API_KEY, clone: await cloneLangs(env) }, heygen: !!env.HEYGEN_API_KEY });
+      const mm = /^\/media\/([a-f0-9]{32})\.mp3$/.exec(path);
+      if (mm && M === "GET") { await ensureSchema(env); return await media(env, mm[1], cors); }
       if (path === "/tts" && M === "GET") { if (!env.DB) throw new HttpError(503, "Not available"); await ensureSchema(env); return await tts(req, env, url, cors); }
       if (path === "/chat" && M === "POST") {
         if (limitedMem(ip, Number(env.RATE_PER_MIN || 20))) throw new HttpError(429, "Too many requests. Please wait a minute.");
@@ -1183,6 +1297,11 @@ export default {
         if (path === "/admin/export.csv" && M === "GET") return await adminExport(env, url, user, cors);
         if (path === "/admin/trcn-submit" && M === "POST") return ok(await adminSubmit(env, user));
         if (path === "/admin/identity" && M === "POST") { const b = await req.clone().json().catch(() => ({})); const r = await adminIdentity(req, env, user); later(autoComplete(env, str(b.userId, 40))); return ok(r); }
+        if (path === "/admin/narrate" && M === "POST") return ok(await adminNarrate(req, env, user));
+        if (path === "/admin/media" && M === "GET") return ok(await adminMediaList(env));
+        if (path === "/admin/heygen" && M === "POST") return ok(await adminHeygenCreate(req, env, user));
+        { const hm = /^\/admin\/heygen\/([A-Za-z0-9_-]+)$/.exec(path); if (hm && M === "GET") return ok(await adminHeygenStatus(env, hm[1])); }
+        if (path === "/admin/voice-clone" && M === "POST") return ok(await adminVoiceClone(req, env, user));
         if (path === "/admin/nudges" && M === "POST") return ok({ ok: true, sent: await sendNudges(env) });
         if (path === "/admin/digest" && M === "POST") { return ok({ ok: true, sent: await dailyDigest(env, true) }); }
         if (path === "/admin/evaluations" && M === "GET") return ok(await adminEvaluations(env));
