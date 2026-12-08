@@ -261,7 +261,7 @@ function agentPrompt({ title, brief, script, lang, shape }) {
   const L = LANG_NAME[lang] || "English";
   return [
     `Make a polished, high-energy marketing video titled "${title}". ${shape === "9:16" ? "Portrait 9:16 for WhatsApp Status, TikTok, Instagram Reels and YouTube Shorts: keep faces and text inside the centre safe area, big readable text." : "Landscape 16:9 for YouTube, Facebook and the website."}`,
-    `VOICEOVER — MOST IMPORTANT: the attached MP3 is the finished voiceover, recorded in ${L} by the presenter. Use it as the complete and only narration, exactly as recorded and for its full length. Do not write a new script, do not translate it, do not re-voice it, do not add another narrator or voice, do not cut any of it. The selected avatar is the presenter and lip-syncs to this audio whenever they are on camera. Match the video length to the audio.`,
+    `VOICEOVER AND PRESENTER — MOST IMPORTANT: the attached MP4 is the finished presenter video: the presenter speaking the whole script in ${L}. Use it as the A-roll and keep its audio track as the complete and only narration, exactly as recorded, from start to end. Do not write a new script, do not translate, do not re-voice, do not generate any new speech, do not add another narrator, and do not cut or reorder any of the speech. When the presenter is on screen, use the attached footage (it is already lip-synced). When B-roll covers the presenter, the presenter's audio keeps playing underneath. Match the video length to the attached video.`,
     `VISUALS: make it captivating. Open with a strong hook in the first 2 seconds. Cut between the presenter and full-screen B-roll every 3–5 seconds, always matching what the voiceover is saying at that moment. Use bold kinetic on-screen text, smooth transitions, subtle zooms and light motion graphics. Settings and people should look authentically Nigerian (real classrooms, workshops, markets, homes, young people and teachers on their phones), warm and hopeful, never stereotyped. Add an upbeat, modern Afrobeats-style instrumental music bed kept low under the voice.`,
     brief ? `SCENE DIRECTIONS (follow in order):\n${brief}` : "",
     `RULES: use only the on-screen text given in the scene directions, spelled exactly as written (keep Hausa letters such as Ɗ, ƙ, ɓ exactly). Do not invent facts, statistics, prices, phone numbers, web addresses, logos or promises. No other brands. End on a clean end card holding the final on-screen text for at least 3 seconds.`,
@@ -290,17 +290,12 @@ async function adminHeygenCreate(req, env, user) {
   const made = [];
   for (const shape of shapes) {
     let session = null, vid = null;
-    if (kind === "visuals") {
-      const d = await hgFetch(env, "/v3/video-agents", { prompt: agentPrompt({ title, brief, script, lang: m.lang, shape }), mode: "generate", avatar_id: avatar,
-        orientation: shape === "9:16" ? "portrait" : "landscape", files: [{ type: "url", url: audio }], callback_id: `${m.id}:${shape}` });
-      session = d.session_id; vid = d.video_id || null;
-      if (!session) throw new HttpError(502, "HeyGen did not start the video. Try again.");
-    } else {
-      const d = await hgFetch(env, "/v3/videos", { type: "avatar", avatar_id: avatar, audio_url: audio, title: `${title} (${shape})`, aspect_ratio: shape, resolution: "1080p", fit: "cover" });
-      vid = d.video_id || d.id;
-      if (!vid) throw new HttpError(502, "HeyGen did not start the video. Try again.");
-    }
-    const r = await env.DB.prepare("INSERT INTO media_videos (media_id, kind, shape, session_id, video_id, status, created_at) VALUES (?, ?, ?, ?, ?, 'processing', ?)").bind(m.id, kind, shape, session, vid, now()).run();
+    // Both kinds start with the avatar lip-syncing the exact narration. For "visuals", once that render is
+    // ready, the status check hands it to the Video Agent (which accepts video files but not audio) to build the advert.
+    const d = await hgFetch(env, "/v3/videos", { type: "avatar", avatar_id: avatar, audio_url: audio, title: `${title} (${shape})`, aspect_ratio: shape, resolution: "1080p", fit: "cover" });
+    vid = d.video_id || d.id;
+    if (!vid) throw new HttpError(502, "HeyGen did not start the video. Try again.");
+    const r = await env.DB.prepare("INSERT INTO media_videos (media_id, kind, shape, session_id, video_id, status, created_at, brief, avatar_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, kind, shape, session, vid, kind === "visuals" ? "presenter" : "processing", now(), kind === "visuals" ? brief : null, avatar).run();
     made.push({ id: r.meta.last_row_id, shape, kind });
   }
   if (avatar !== s.heygen_avatar_id) await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('heygen_avatar_id', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(avatar).run();
@@ -311,10 +306,22 @@ async function adminHeygenStatus(env, id) {
   if (!env.HEYGEN_API_KEY) throw new HttpError(503, "HeyGen is not set up.");
   let row = /^\d+$/.test(id) ? await env.DB.prepare("SELECT * FROM media_videos WHERE id = ?").bind(+id).first() : { video_id: id };
   if (!row) throw new HttpError(404, "Not found");
+  if (row.kind === "visuals" && row.status === "presenter" && row.video_id) {   // step 1 of 2: the lip-synced presenter video
+    const p = await hgFetch(env, `/v3/videos/${encodeURIComponent(row.video_id)}`);
+    if (p.status === "failed") { await setVid(env, row.id, null, "failed"); return { status: "failed", error: p.error?.message || p.error || "HeyGen could not make the presenter video." }; }
+    const pUrl = p.video_url || p.url;
+    if (!pUrl) return { status: `step 1 of 2: recording you (${p.status || "processing"})` };
+    const m = await env.DB.prepare("SELECT title, text, lang FROM media WHERE id = ?").bind(row.media_id).first() || {};
+    const a = await hgFetch(env, "/v3/video-agents", { prompt: agentPrompt({ title: m.title || "TRCN CPD", brief: row.brief || "", script: m.text || "", lang: m.lang, shape: row.shape }), mode: "generate",
+      avatar_id: row.avatar_id || undefined, orientation: row.shape === "9:16" ? "portrait" : "landscape", files: [{ type: "url", url: pUrl }], callback_id: `${row.media_id}:${row.shape}` });
+    if (!a.session_id) throw new HttpError(502, "HeyGen did not start the Video Agent. Reload to try again.");
+    await env.DB.prepare("UPDATE media_videos SET presenter_id = video_id, video_id = NULL, session_id = ?, status = 'processing' WHERE id = ?").bind(a.session_id, row.id).run();
+    return { status: "step 2 of 2: adding the visuals", presenterUrl: pUrl };
+  }
   if (!row.video_id && row.session_id) {
     const sess = await hgFetch(env, `/v3/video-agents/${encodeURIComponent(row.session_id)}`);
     if (sess.status === "failed") { await setVid(env, row.id, null, "failed"); return { status: "failed", error: sess.error?.message || sess.error || "The Video Agent could not make this video." }; }
-    if (!sess.video_id) return { status: sess.status === "thinking" ? "planning the scenes" : (sess.status || "planning") };
+    if (!sess.video_id) return { status: `step 2 of 2: ${sess.status === "thinking" ? "planning the scenes" : (sess.status || "planning")}` };
     row.video_id = sess.video_id; await setVid(env, row.id, row.video_id, "processing");
   }
   const d = await hgFetch(env, `/v3/videos/${encodeURIComponent(row.video_id)}`);
@@ -386,7 +393,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS identity_checks (user_id TEXT PRIMARY KEY, id_type TEXT, status TEXT, resolved_name TEXT, trcn_name_match INTEGER, method TEXT, reviewer TEXT, note TEXT, attempts INTEGER, checked_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS mcpd_log (id TEXT PRIMARY KEY, user_id TEXT, title TEXT, category TEXT, provider TEXT, activity_date TEXT, hours REAL, evidence TEXT, created_at TEXT)`
 ];
-const MIGRATIONS = [`ALTER TABLE users ADD COLUMN level TEXT`, `ALTER TABLE users ADD COLUMN reminders INTEGER DEFAULT 1`, `ALTER TABLE users ADD COLUMN nudged_at TEXT`, `ALTER TABLE users ADD COLUMN nudge_count INTEGER DEFAULT 0`, `ALTER TABLE media ADD COLUMN text TEXT`];
+const MIGRATIONS = [`ALTER TABLE users ADD COLUMN level TEXT`, `ALTER TABLE users ADD COLUMN reminders INTEGER DEFAULT 1`, `ALTER TABLE users ADD COLUMN nudged_at TEXT`, `ALTER TABLE users ADD COLUMN nudge_count INTEGER DEFAULT 0`, `ALTER TABLE media ADD COLUMN text TEXT`, `ALTER TABLE media_videos ADD COLUMN brief TEXT`, `ALTER TABLE media_videos ADD COLUMN avatar_id TEXT`, `ALTER TABLE media_videos ADD COLUMN presenter_id TEXT`];
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
