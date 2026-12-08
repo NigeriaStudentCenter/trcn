@@ -234,7 +234,7 @@ async function adminNarrate(req, env, user) {
   if (size > 1_900_000) throw new HttpError(400, "The narration is too long for one file. Split the script into two parts.");
   const all = new Uint8Array(size); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
   const mid = crypto.randomUUID().replace(/-/g, "");
-  await env.DB.prepare("INSERT INTO media (id, audio, type, chars, voice, lang, title, created_at) VALUES (?, ?, 'audio/mpeg', ?, ?, ?, ?, ?)").bind(mid, all, text.length, key, v.lang || "en", title, now()).run();
+  await env.DB.prepare("INSERT INTO media (id, audio, type, chars, voice, lang, title, text, created_at) VALUES (?, ?, 'audio/mpeg', ?, ?, ?, ?, ?, ?)").bind(mid, all, text.length, key, v.lang || "en", title, text, now()).run();
   await audit(env, user.email, "narration.created", { id: mid, voice: key, chars: text.length });
   const base = new URL(req.url).origin;
   return { id: mid, url: `${base}/media/${mid}.mp3`, seconds: Math.round(size / 6000), parts: chunks.length };
@@ -245,37 +245,84 @@ async function media(env, id, cors) {
   return new Response(new Uint8Array(row.audio), { headers: { ...cors, "Content-Type": row.type || "audio/mpeg", "Cache-Control": "public, max-age=31536000, immutable", "Content-Disposition": `inline; filename="narration-${id.slice(0, 8)}.mp3"` } });
 }
 async function adminMediaList(env) {
-  const rows = (await env.DB.prepare("SELECT id, chars, voice, lang, title, video_id, created_at FROM media ORDER BY created_at DESC LIMIT 30").all()).results || [];
+  const rows = (await env.DB.prepare("SELECT id, chars, voice, lang, title, text, video_id, created_at FROM media ORDER BY created_at DESC LIMIT 30").all()).results || [];
+  const vids = rows.length ? (await env.DB.prepare(`SELECT id, media_id, kind, shape, status, created_at FROM media_videos WHERE media_id IN (${rows.map(() => "?").join(",")}) ORDER BY id DESC`).bind(...rows.map(r => r.id)).all()).results || [] : [];
+  for (const r of rows) r.videos = vids.filter(v => v.media_id === r.id);
   return { items: rows };
 }
-// HeyGen: lip-sync a narration onto the provider's avatar. Needs the Worker secret HEYGEN_API_KEY and the
-// avatar id (saved in admin Settings). Rendering takes a few minutes; the admin page checks back for the link.
+// HeyGen. Two kinds of video, each made in every shape asked for (landscape 16:9 and/or portrait 9:16):
+//  - "presenter": the avatar lip-syncs the narration exactly (POST /v3/videos with audio_url).
+//  - "visuals":   HeyGen's Video Agent builds a full advert (B-roll, motion graphics, kinetic text) around the
+//                 avatar, with the narration attached as the voiceover and a brief written here (POST /v3/video-agents).
+// Needs the Worker secret HEYGEN_API_KEY and the avatar id. Rendering takes minutes; the admin page checks back.
+const HG = "https://api.heygen.com";
+const LANG_NAME = { en: "English", ha: "Hausa", yo: "Yoruba", ig: "Igbo" };
+function agentPrompt({ title, brief, script, lang, shape }) {
+  const L = LANG_NAME[lang] || "English";
+  return [
+    `Make a polished, high-energy marketing video titled "${title}". ${shape === "9:16" ? "Portrait 9:16 for WhatsApp Status, TikTok, Instagram Reels and YouTube Shorts: keep faces and text inside the centre safe area, big readable text." : "Landscape 16:9 for YouTube, Facebook and the website."}`,
+    `VOICEOVER — MOST IMPORTANT: the attached MP3 is the finished voiceover, recorded in ${L} by the presenter. Use it as the complete and only narration, exactly as recorded and for its full length. Do not write a new script, do not translate it, do not re-voice it, do not add another narrator or voice, do not cut any of it. The selected avatar is the presenter and lip-syncs to this audio whenever they are on camera. Match the video length to the audio.`,
+    `VISUALS: make it captivating. Open with a strong hook in the first 2 seconds. Cut between the presenter and full-screen B-roll every 3–5 seconds, always matching what the voiceover is saying at that moment. Use bold kinetic on-screen text, smooth transitions, subtle zooms and light motion graphics. Settings and people should look authentically Nigerian (real classrooms, workshops, markets, homes, young people and teachers on their phones), warm and hopeful, never stereotyped. Add an upbeat, modern Afrobeats-style instrumental music bed kept low under the voice.`,
+    brief ? `SCENE DIRECTIONS (follow in order):\n${brief}` : "",
+    `RULES: use only the on-screen text given in the scene directions, spelled exactly as written (keep Hausa letters such as Ɗ, ƙ, ɓ exactly). Do not invent facts, statistics, prices, phone numbers, web addresses, logos or promises. No other brands. End on a clean end card holding the final on-screen text for at least 3 seconds.`,
+    script ? `WHAT THE VOICEOVER SAYS (${L}, for timing and for burned-in captions; write captions exactly as this text):\n${script}` : ""
+  ].filter(Boolean).join("\n\n").slice(0, 9800);
+}
+async function hgFetch(env, path, body) {
+  const r = await fetch((env.HEYGEN_API_BASE || HG) + path, { method: body ? "POST" : "GET", headers: { "X-Api-Key": env.HEYGEN_API_KEY, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error("heygen", path, r.status, JSON.stringify(j).slice(0, 500)); throw new HttpError(502, `HeyGen: ${j.error?.message || j.message || j.error || r.status}. Check the avatar ID and your HeyGen API credit.`); }
+  return j.data || j;
+}
 async function adminHeygenCreate(req, env, user) {
   if (!env.HEYGEN_API_KEY) throw new HttpError(503, "Add your HeyGen API key to the Worker first (HEYGEN_API_KEY).");
   const b = await readJson(req);
   const s = await getSettings(env);
   const avatar = str(b.avatarId, 120) || s.heygen_avatar_id;
   if (!avatar) throw new HttpError(400, "Enter your HeyGen avatar ID.");
-  const m = await env.DB.prepare("SELECT id, title FROM media WHERE id = ?").bind(str(b.mediaId, 40)).first();
+  const m = await env.DB.prepare("SELECT id, title, text, lang FROM media WHERE id = ?").bind(str(b.mediaId, 40)).first();
   if (!m) throw new HttpError(404, "Narration not found.");
-  const base = new URL(req.url).origin;
-  const body = { type: "avatar", avatar_id: avatar, audio_url: `${base}/media/${m.id}.mp3`, title: m.title || "TRCN CPD", aspect_ratio: str(b.aspect, 10) || "auto", resolution: "1080p" };
-  const r = await fetch("https://api.heygen.com/v3/videos", { method: "POST", headers: { "X-Api-Key": env.HEYGEN_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  const vid = j.data?.video_id || j.video_id || j.data?.id || j.id;
-  if (!r.ok || !vid) { console.error("heygen", r.status, JSON.stringify(j).slice(0, 400)); throw new HttpError(502, j.error?.message || j.message || `HeyGen refused the request (${r.status}). Check the avatar ID and your HeyGen API credit.`); }
-  await env.DB.prepare("UPDATE media SET video_id = ? WHERE id = ?").bind(vid, m.id).run();
+  const kind = b.kind === "visuals" ? "visuals" : "presenter";
+  const shapes = (Array.isArray(b.shapes) ? b.shapes : [b.aspect || "16:9"]).filter(x => ["16:9", "9:16", "1:1"].includes(x));
+  if (!shapes.length) throw new HttpError(400, "Choose landscape, portrait or both.");
+  const audio = `${new URL(req.url).origin}/media/${m.id}.mp3`, title = m.title || "TRCN CPD";
+  const brief = str(b.brief, 5000), script = str(b.script, 2500) || m.text || "";
+  const made = [];
+  for (const shape of shapes) {
+    let session = null, vid = null;
+    if (kind === "visuals") {
+      const d = await hgFetch(env, "/v3/video-agents", { prompt: agentPrompt({ title, brief, script, lang: m.lang, shape }), mode: "generate", avatar_id: avatar,
+        orientation: shape === "9:16" ? "portrait" : "landscape", files: [{ type: "url", url: audio }], callback_id: `${m.id}:${shape}` });
+      session = d.session_id; vid = d.video_id || null;
+      if (!session) throw new HttpError(502, "HeyGen did not start the video. Try again.");
+    } else {
+      const d = await hgFetch(env, "/v3/videos", { type: "avatar", avatar_id: avatar, audio_url: audio, title: `${title} (${shape})`, aspect_ratio: shape, resolution: "1080p", fit: "cover" });
+      vid = d.video_id || d.id;
+      if (!vid) throw new HttpError(502, "HeyGen did not start the video. Try again.");
+    }
+    const r = await env.DB.prepare("INSERT INTO media_videos (media_id, kind, shape, session_id, video_id, status, created_at) VALUES (?, ?, ?, ?, ?, 'processing', ?)").bind(m.id, kind, shape, session, vid, now()).run();
+    made.push({ id: r.meta.last_row_id, shape, kind });
+  }
   if (avatar !== s.heygen_avatar_id) await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('heygen_avatar_id', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(avatar).run();
-  await audit(env, user.email, "heygen.video", { media: m.id, video: vid });
-  return { videoId: vid };
+  await audit(env, user.email, "heygen.video", { media: m.id, kind, shapes });
+  return { videos: made };
 }
 async function adminHeygenStatus(env, id) {
   if (!env.HEYGEN_API_KEY) throw new HttpError(503, "HeyGen is not set up.");
-  const r = await fetch(`https://api.heygen.com/v3/videos/${encodeURIComponent(id)}`, { headers: { "X-Api-Key": env.HEYGEN_API_KEY } });
-  const j = await r.json().catch(() => ({}));
-  const d = j.data || j;
-  return { status: d.status || (r.ok ? "processing" : "error"), videoUrl: d.video_url || d.url || null, error: d.error?.message || d.error || null };
+  let row = /^\d+$/.test(id) ? await env.DB.prepare("SELECT * FROM media_videos WHERE id = ?").bind(+id).first() : { video_id: id };
+  if (!row) throw new HttpError(404, "Not found");
+  if (!row.video_id && row.session_id) {
+    const sess = await hgFetch(env, `/v3/video-agents/${encodeURIComponent(row.session_id)}`);
+    if (sess.status === "failed") { await setVid(env, row.id, null, "failed"); return { status: "failed", error: sess.error?.message || sess.error || "The Video Agent could not make this video." }; }
+    if (!sess.video_id) return { status: sess.status === "thinking" ? "planning the scenes" : (sess.status || "planning") };
+    row.video_id = sess.video_id; await setVid(env, row.id, row.video_id, "processing");
+  }
+  const d = await hgFetch(env, `/v3/videos/${encodeURIComponent(row.video_id)}`);
+  const status = d.status || "processing", videoUrl = d.video_url || d.url || null;
+  if (row.id && (videoUrl || status === "failed")) await setVid(env, row.id, row.video_id, videoUrl ? "completed" : "failed");
+  return { status, videoUrl, captions: d.subtitle_url || d.caption_url || null, thumbnail: d.thumbnail_url || null, error: d.error?.message || d.error || null };
 }
+async function setVid(env, id, vid, status) { if (id) await env.DB.prepare("UPDATE media_videos SET video_id = COALESCE(?, video_id), status = ? WHERE id = ?").bind(vid, status, id).run(); }
 
 async function tts(req, env, url, cors) {
   const text = String(url.searchParams.get("t") || "").replace(/\s+/g, " ").trim().slice(0, 700);
@@ -332,13 +379,14 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS rate (key TEXT PRIMARY KEY, count INTEGER, window_start INTEGER)`,
   `CREATE TABLE IF NOT EXISTS tts_cache (id TEXT PRIMARY KEY, audio BLOB, chars INTEGER, created_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, audio BLOB, type TEXT, chars INTEGER, voice TEXT, lang TEXT, title TEXT, video_id TEXT, created_at TEXT)`,
+  `CREATE TABLE IF NOT EXISTS media_videos (id INTEGER PRIMARY KEY AUTOINCREMENT, media_id TEXT, kind TEXT, shape TEXT, session_id TEXT, video_id TEXT, status TEXT, created_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, user_id TEXT, programme_id TEXT, questions TEXT, started_at TEXT, expires_at INTEGER, submitted_at TEXT, score INTEGER, details TEXT)`,
   `CREATE TABLE IF NOT EXISTS reflections (user_id TEXT, programme_id TEXT, text TEXT, words INTEGER, updated_at TEXT, PRIMARY KEY (user_id, programme_id))`,
   `CREATE TABLE IF NOT EXISTS evaluations (user_id TEXT, programme_id TEXT, ratings TEXT, comment TEXT, created_at TEXT, PRIMARY KEY (user_id, programme_id))`,
   `CREATE TABLE IF NOT EXISTS identity_checks (user_id TEXT PRIMARY KEY, id_type TEXT, status TEXT, resolved_name TEXT, trcn_name_match INTEGER, method TEXT, reviewer TEXT, note TEXT, attempts INTEGER, checked_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS mcpd_log (id TEXT PRIMARY KEY, user_id TEXT, title TEXT, category TEXT, provider TEXT, activity_date TEXT, hours REAL, evidence TEXT, created_at TEXT)`
 ];
-const MIGRATIONS = [`ALTER TABLE users ADD COLUMN level TEXT`, `ALTER TABLE users ADD COLUMN reminders INTEGER DEFAULT 1`, `ALTER TABLE users ADD COLUMN nudged_at TEXT`, `ALTER TABLE users ADD COLUMN nudge_count INTEGER DEFAULT 0`];
+const MIGRATIONS = [`ALTER TABLE users ADD COLUMN level TEXT`, `ALTER TABLE users ADD COLUMN reminders INTEGER DEFAULT 1`, `ALTER TABLE users ADD COLUMN nudged_at TEXT`, `ALTER TABLE users ADD COLUMN nudge_count INTEGER DEFAULT 0`, `ALTER TABLE media ADD COLUMN text TEXT`];
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
