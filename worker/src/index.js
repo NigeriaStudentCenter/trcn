@@ -292,7 +292,8 @@ async function adminHeygenCreate(req, env, user) {
     let session = null, vid = null;
     // Both kinds start with the avatar lip-syncing the exact narration. For "visuals", once that render is
     // ready, the status check hands it to the Video Agent (which accepts video files but not audio) to build the advert.
-    const d = await hgFetch(env, "/v3/videos", { type: "avatar", avatar_id: avatar, audio_url: audio, title: `${title} (${shape})`, aspect_ratio: shape, resolution: "1080p", fit: "cover" });
+    // 720p for the visuals source footage: HeyGen's Video Agent refuses video files over 50 MB (a 60 s 1080p render is ~60 MB).
+    const d = await hgFetch(env, "/v3/videos", { type: "avatar", avatar_id: avatar, audio_url: audio, title: `${title} (${shape})`, aspect_ratio: shape, resolution: kind === "visuals" ? "720p" : "1080p", fit: "cover" });
     vid = d.video_id || d.id;
     if (!vid) throw new HttpError(502, "HeyGen did not start the video. Try again.");
     const r = await env.DB.prepare("INSERT INTO media_videos (media_id, kind, shape, session_id, video_id, status, created_at, brief, avatar_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, kind, shape, session, vid, kind === "visuals" ? "presenter" : "processing", now(), kind === "visuals" ? brief : null, avatar).run();
@@ -302,7 +303,7 @@ async function adminHeygenCreate(req, env, user) {
   await audit(env, user.email, "heygen.video", { media: m.id, kind, shapes });
   return { videos: made };
 }
-async function adminHeygenStatus(env, id) {
+async function adminHeygenStatus(env, id, origin) {
   if (!env.HEYGEN_API_KEY) throw new HttpError(503, "HeyGen is not set up.");
   let row = /^\d+$/.test(id) ? await env.DB.prepare("SELECT * FROM media_videos WHERE id = ?").bind(+id).first() : { video_id: id };
   if (!row) throw new HttpError(404, "Not found");
@@ -312,8 +313,18 @@ async function adminHeygenStatus(env, id) {
     const pUrl = p.video_url || p.url;
     if (!pUrl) return { status: `step 1 of 2: recording you (${p.status || "processing"})` };
     const m = await env.DB.prepare("SELECT title, text, lang FROM media WHERE id = ?").bind(row.media_id).first() || {};
-    const a = await hgFetch(env, "/v3/video-agents", { prompt: agentPrompt({ title: m.title || "TRCN CPD", brief: row.brief || "", script: m.text || "", lang: m.lang, shape: row.shape }), mode: "generate",
-      avatar_id: row.avatar_id || undefined, orientation: row.shape === "9:16" ? "portrait" : "landscape", files: [{ type: "url", url: pUrl }], callback_id: `${row.media_id}:${row.shape}` });
+    let a;
+    try {
+      a = await hgFetch(env, "/v3/video-agents", { prompt: agentPrompt({ title: m.title || "TRCN CPD", brief: row.brief || "", script: m.text || "", lang: m.lang, shape: row.shape }), mode: "generate",
+        avatar_id: row.avatar_id || undefined, orientation: row.shape === "9:16" ? "portrait" : "landscape", files: [{ type: "url", url: pUrl }], callback_id: `${row.media_id}:${row.shape}` });
+    } catch (e) {
+      if (!/too large/i.test(e.message) || !origin || !row.avatar_id) throw e;
+      // Footage over 50 MB: record it again at 720p and hand that copy over instead.
+      const d = await hgFetch(env, "/v3/videos", { type: "avatar", avatar_id: row.avatar_id, audio_url: `${origin}/media/${row.media_id}.mp3`, title: `${m.title || "TRCN CPD"} (${row.shape}, 720p)`, aspect_ratio: row.shape, resolution: "720p", fit: "cover" });
+      if (!(d.video_id || d.id)) throw e;
+      await env.DB.prepare("UPDATE media_videos SET video_id = ? WHERE id = ?").bind(d.video_id || d.id, row.id).run();
+      return { status: "step 1 of 2: making a smaller copy for HeyGen (under 50 MB)" };
+    }
     if (!a.session_id) throw new HttpError(502, "HeyGen did not start the Video Agent. Reload to try again.");
     await env.DB.prepare("UPDATE media_videos SET presenter_id = video_id, video_id = NULL, session_id = ?, status = 'processing' WHERE id = ?").bind(a.session_id, row.id).run();
     return { status: "step 2 of 2: adding the visuals", presenterUrl: pUrl };
@@ -1355,7 +1366,7 @@ export default {
         if (path === "/admin/narrate" && M === "POST") return ok(await adminNarrate(req, env, user));
         if (path === "/admin/media" && M === "GET") return ok(await adminMediaList(env));
         if (path === "/admin/heygen" && M === "POST") return ok(await adminHeygenCreate(req, env, user));
-        { const hm = /^\/admin\/heygen\/([A-Za-z0-9_-]+)$/.exec(path); if (hm && M === "GET") return ok(await adminHeygenStatus(env, hm[1])); }
+        { const hm = /^\/admin\/heygen\/([A-Za-z0-9_-]+)$/.exec(path); if (hm && M === "GET") return ok(await adminHeygenStatus(env, hm[1], url.origin)); }
         if (path === "/admin/voice-clone" && M === "POST") return ok(await adminVoiceClone(req, env, user));
         if (path === "/admin/nudges" && M === "POST") return ok({ ok: true, sent: await sendNudges(env) });
         if (path === "/admin/digest" && M === "POST") { return ok({ ok: true, sent: await dailyDigest(env, true) }); }
