@@ -9,7 +9,7 @@
 //
 // Bindings and settings (Cloudflare dashboard > Worker > Settings):
 //  DB                 D1 database binding (tables are created automatically on first use)
-//  SITE_URL           e.g. https://trcncpd.com  (catalogue is read from SITE_URL/content/programmes.json)
+//  SITE_URL           e.g. https://teachercpd.bsoedu.org  (catalogue is read from SITE_URL/content/programmes.json)
 //  ADMIN_EMAILS       comma-separated admin emails
 //  AUTH_PEPPER, CERT_SECRET   long random secrets (Secret type)
 //  MAIL_PROVIDER      "graph" (Microsoft 365) or "resend";  MAIL_FROM  e.g. noreply@trcncpd.com
@@ -103,9 +103,19 @@ const cleanEmail = e => String(e || "").trim().toLowerCase();
 const validEmail = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
 const str = (v, max = 200) => String(v ?? "").trim().slice(0, max);
 
+// Requests through the bsoedu.org relay (Azure) carry the learner's address in x-sg-client-ip. Trust it only when the
+// relay proves itself with the shared RELAY_SECRET; otherwise use Cloudflare's own value.
+function clientIp(req, env) {
+  const cf = req.headers.get("CF-Connecting-IP") || "local", sec = env.RELAY_SECRET, got = req.headers.get("x-sg-relay") || "";
+  if (!sec || got.length !== sec.length) return cf;
+  let d = 0; for (let i = 0; i < sec.length; i++) d |= sec.charCodeAt(i) ^ got.charCodeAt(i);
+  const ip = (req.headers.get("x-sg-client-ip") || "").trim();
+  return d === 0 && /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : cf;
+}
+
 function corsFor(req, env) {
   const origin = req.headers.get("Origin") || "";
-  const allowed = (env.ALLOWED_ORIGINS || "https://trcncpd.com,https://www.trcncpd.com,https://trcn.bsoedu.org").split(",").map(s => s.trim());
+  const allowed = (env.ALLOWED_ORIGINS || "https://teachercpd.bsoedu.org,https://trcncpd.com,https://www.trcncpd.com,https://trcn.bsoedu.org").split(",").map(s => s.trim());
   const ok = allowed.includes(origin) || (env.ALLOW_LOCALHOST === "true" && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin));
   return {
     "Access-Control-Allow-Origin": ok ? origin : allowed[0],
@@ -350,7 +360,7 @@ async function tts(req, env, url, cors) {
   const send = (buf, type = "audio/mpeg") => new Response(buf, { headers: { ...cors, "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" } });
   const row = await env.DB.prepare("SELECT audio FROM tts_cache WHERE id = ?").bind(id).first();
   if (row?.audio?.length || row?.audio?.byteLength) return send(new Uint8Array(row.audio));
-  await rateLimit(env, `tts:${req.headers.get("CF-Connecting-IP") || "?"}`, 400, 3600);
+  await rateLimit(env, `tts:${clientIp(req, env)}`, 400, 3600);
   const out = await synthesize(env, v, text);
   await env.DB.prepare("INSERT OR IGNORE INTO tts_cache (id, audio, chars, created_at) VALUES (?, ?, ?, ?)").bind(id, out.buf, text.length, now()).run();
   return send(out.buf, out.type);
@@ -418,7 +428,7 @@ async function ensureSchema(env) {
 // Settings, catalogue and credit rules
 // ======================================================================
 const DEFAULT_SETTINGS = {
-  provider_name: "TRCN CPD (trcncpd.com)",
+  provider_name: "TRCN CPD (teachercpd.bsoedu.org)",
   attendance_minutes: "20", min_attendance: "0", nudges: "true",
   clone_voice_id: "", clone_use: "", heygen_avatar_id: "",   // the provider's own cloned voice (Spitch) and the languages it narrates, e.g. "en,yo"
   provider_id: "",            // TRCN MCPD Provider Accreditation number, entered by the admin
@@ -462,7 +472,7 @@ async function safeguardInternal(req, env, path) {
 }
 async function catalogue(env) {
   if (CATALOGUE && Date.now() - catalogueAt < 10 * 60_000) return CATALOGUE;
-  const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
+  const site = (env.SITE_URL || "https://teachercpd.bsoedu.org").replace(/\/$/, "");
   const r = await fetch(`${site}/content/programmes.json`, { cf: { cacheTtl: 300 } });
   if (!r.ok) throw new HttpError(502, `Could not load the programme catalogue (${r.status})`);
   CATALOGUE = await r.json(); catalogueAt = Date.now();
@@ -808,7 +818,7 @@ async function autoComplete(env, userId, onlyProgramme) {
       if (ev.eligible && !ev.certificate) issued.push({ id: await issueFor(env, user, ev), title: p.title });
     }
     if (issued.length && !String(user.email).startsWith("deleted-")) {
-      const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
+      const site = (env.SITE_URL || "https://teachercpd.bsoedu.org").replace(/\/$/, "");
       const list = issued.map(c => `<li><a href="${site}/#/certificate/${c.id}">${c.title}</a> (certificate ${c.id})</li>`).join("");
       await sendMail(env, user.email, issued.length > 1 ? "Your TRCN CPD certificates are ready" : "Your TRCN CPD certificate is ready",
         `<p>Congratulations${user.name ? ", " + user.name.split(" ")[0] : ""}!</p><p>You have met every requirement and your certificate is ready:</p><ul>${list}</ul>
@@ -851,7 +861,7 @@ async function dailyDigest(env, force = false) {
     for (const p of ske) if (p.modules.every(id => done.has(id)) && !(await env.DB.prepare("SELECT 1 FROM signoffs WHERE user_id = ? AND programme_id = ?").bind(r.user_id, p.id).first())) { signoffs++; break; }
   }
   if (!d.newCerts && !d.toExport && !d.reviews && !signoffs && !d.newLearners) return 0;
-  const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
+  const site = (env.SITE_URL || "https://teachercpd.bsoedu.org").replace(/\/$/, "");
   const html = `<p>Daily summary for the TRCN CPD platform:</p><ul>
     <li><b>${d.newLearners}</b> new learner(s) in the last 24 hours</li>
     <li><b>${d.newCerts}</b> certificate(s) issued in the last 24 hours</li>
@@ -873,7 +883,7 @@ async function sendNudges(env) {
   const rows = (await env.DB.prepare(`SELECT u.*, MAX(p.updated_at) last FROM users u JOIN progress p ON p.user_id = u.id
     WHERE u.deleted_at IS NULL AND COALESCE(u.reminders, 1) = 1 AND COALESCE(u.nudge_count, 0) < 4 AND (u.nudged_at IS NULL OR u.nudged_at < ?)
     GROUP BY u.id HAVING last < ? AND last > ? LIMIT 60`).bind(iso(14), iso(5), iso(90)).all()).results || [];
-  const cat = await catalogue(env), site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
+  const cat = await catalogue(env), site = (env.SITE_URL || "https://teachercpd.bsoedu.org").replace(/\/$/, "");
   let sent = 0;
   for (const u of rows) {
     let best = null;
@@ -931,7 +941,7 @@ async function certView(env, id) {
   const c = await env.DB.prepare("SELECT * FROM certificates WHERE id = ?").bind(id).first();
   if (!c) return null;
   const payload = JSON.parse(c.payload);
-  const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
+  const site = (env.SITE_URL || "https://teachercpd.bsoedu.org").replace(/\/$/, "");
   const expected = (await hmac(env.CERT_SECRET || "dev-secret", c.payload)).slice(0, 32);
   return { ...payload, hash: c.hash, intact: expected === c.hash, revoked: !!c.revoked_at, revokeReason: c.revoke_reason || "", verifyUrl: `${site}/#/verify/${c.id}` };
 }
@@ -1267,7 +1277,7 @@ async function adminExport(env, url, user, cors) {
   if (url.searchParams.get("approved") === "1") sql += " AND json_extract(c.payload, '$.creditStatus') = 'APPROVED'";
   sql += " ORDER BY c.issued_at";
   const rows = (await env.DB.prepare(sql).bind(...args).all()).results || [];
-  const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
+  const site = (env.SITE_URL || "https://teachercpd.bsoedu.org").replace(/\/$/, "");
   const head = ["provider_id", "provider_name", "teacher_trcn_number", "teacher_name", "teacher_email", "programme_id", "trcn_course_code", "programme_title", "credit_status", "pcu_credits", "calculated_credit_units", "contact_hours", "module_assessment_avg", "final_assessment_score", "attendance_pct", "logged_study_hours", "identity_verified", "completion_date", "certificate_id", "certificate_hash", "verify_url"];
   const lines = [head.join(",")];
   for (const r of rows) {
@@ -1310,14 +1320,14 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
-    const ip = req.headers.get("CF-Connecting-IP") || "local";
+    const ip = clientIp(req, env);
     const ok = data => new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors } });
     const M = req.method;
     try {
       // SafeGuard (separate safeguarding Worker) reaches these only through its Cloudflare service binding: the hostname
       // sg.internal cannot be requested from the internet, and internet requests always carry CF-Connecting-IP.
       if (url.hostname === "sg.internal" && !req.headers.get("CF-Connecting-IP")) return await safeguardInternal(req, env, path);
-      if (path === "/health") return ok({ ok: true, provider: env.PROVIDER || "anthropic", model: env.MODEL || null, lms: !!env.DB, email: !!env.MAIL_PROVIDER, voice: !!env.AZURE_SPEECH_KEY, voices: { en: !!env.AZURE_SPEECH_KEY, spitch: !!env.SPITCH_API_KEY, awarri: !!env.AWARRI_API_KEY, clone: await cloneLangs(env) }, heygen: !!env.HEYGEN_API_KEY });
+      if (path === "/health") return ok({ ok: true, provider: env.PROVIDER || "anthropic", model: env.MODEL || null, lms: !!env.DB, email: !!env.MAIL_PROVIDER, voice: !!env.AZURE_SPEECH_KEY, voices: { en: !!env.AZURE_SPEECH_KEY, spitch: !!env.SPITCH_API_KEY, awarri: !!env.AWARRI_API_KEY, clone: await cloneLangs(env) }, heygen: !!env.HEYGEN_API_KEY, relay: !!env.RELAY_SECRET });
       const mm = /^\/media\/([a-f0-9]{32})\.mp3$/.exec(path);
       if (mm && M === "GET") { await ensureSchema(env); return await media(env, mm[1], cors); }
       if (path === "/tts" && M === "GET") { if (!env.DB) throw new HttpError(503, "Not available"); await ensureSchema(env); return await tts(req, env, url, cors); }

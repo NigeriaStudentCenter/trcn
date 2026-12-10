@@ -32,7 +32,7 @@ window.TRCN_CONFIG = {
   leadershipUrl: "content/leadership-demo.json",
   skeUrl: "content/ske-demo.json",
   lms: false,
-  fullCourseUrl: "https://trcncpd.com",
+  fullCourseUrl: "https://teachercpd.bsoedu.org",
   demoUrl: "https://trcn.bsoedu.org",
   aiEndpoint: "",
   naturalVoices: NATURAL_VOICES

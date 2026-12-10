@@ -2,7 +2,7 @@
 
 Interactive CPD course on the **TRCN Professional Standards for Teachers (2026)** for Nigerian teachers.
 
-- **Full course:** https://trcncpd.com (this repository, GitHub Pages)
+- **Full course:** https://teachercpd.bsoedu.org (this repository, GitHub Pages)
 - **Demo:** https://trcn.bsoedu.org (generated into the `trcn-demo` repository)
 
 72 modules across 4 domains, each with: the standard by career stage (Beginner, Proficient, Mentor, Distinguished), learning outcomes, learning content, Nigerian classroom examples, activities with evidence notes, a **3D video-simulation player** with pause points, an evidence table, a knowledge check with AI or self-marking, a Hausa / Yoruba / Igbo glossary, and a printable **assessor sign-off** with signature pads.
