@@ -485,7 +485,6 @@ async function catalogue(env) {
   }
   if (CATALOGUE) return CATALOGUE;   // keep serving the last good copy
   throw new HttpError(502, `Could not load the programme catalogue (${last})`);
-  return CATALOGUE;
 }
 
 const hoursAt = (p, ps, stage) => ps?.contact_hours ?? (p.hoursByStage?.[stage]?.total ?? p.contactHours);
