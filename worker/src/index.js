@@ -438,6 +438,28 @@ async function getSettings(env) {
 }
 
 let CATALOGUE = null, catalogueAt = 0;
+async function safeguardInternal(req, env, path) {
+  const j = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
+  const b = await req.json().catch(() => ({}));
+  if (path === "/internal/sg/mail") {
+    const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    await sendMail(env, String(b.to || ""), String(b.subject || "SafeGuard").slice(0, 150), `<div style="font:15px/1.5 Arial,sans-serif">${esc(b.text).replace(/\n/g, "<br>")}</div>`);
+    return j({ ok: true });
+  }
+  await ensureSchema(env);
+  if (path === "/internal/sg/compliance") {
+    const emails = (Array.isArray(b.emails) ? b.emails : []).map(e => String(e).toLowerCase()).slice(0, 500);
+    if (!emails.length) return j({ byEmail: {} });
+    const cat = await catalogue(env).catch(() => null);
+    const title = id => cat?.programmes?.find(p => p.id === id)?.title || id;
+    const rows = (await env.DB.prepare(`SELECT u.email, c.programme_id, c.issued_at FROM certificates c JOIN users u ON u.id = c.user_id WHERE c.revoked_at IS NULL AND u.email IN (${emails.map(() => "?").join(",")})`).bind(...emails).all()).results || [];
+    const byEmail = {};
+    for (const r of rows) (byEmail[r.email] ||= { certificates: [] }).certificates.push({ programmeId: r.programme_id, title: title(r.programme_id), issued_at: r.issued_at });
+    return j({ byEmail });
+  }
+  if (path === "/internal/sg/pattern") { await audit(env, "safeguard", "safeguarding.pattern.detected", { category: String(b.category || ""), course: String(b.course || ""), count: +b.count || 0, state: String(b.state || "") }); return j({ ok: true }); }
+  return j({ error: "Not found" }, 404);
+}
 async function catalogue(env) {
   if (CATALOGUE && Date.now() - catalogueAt < 10 * 60_000) return CATALOGUE;
   const site = (env.SITE_URL || "https://trcncpd.com").replace(/\/$/, "");
@@ -1292,6 +1314,9 @@ export default {
     const ok = data => new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors } });
     const M = req.method;
     try {
+      // SafeGuard (separate safeguarding Worker) reaches these only through its Cloudflare service binding: the hostname
+      // sg.internal cannot be requested from the internet, and internet requests always carry CF-Connecting-IP.
+      if (url.hostname === "sg.internal" && !req.headers.get("CF-Connecting-IP")) return await safeguardInternal(req, env, path);
       if (path === "/health") return ok({ ok: true, provider: env.PROVIDER || "anthropic", model: env.MODEL || null, lms: !!env.DB, email: !!env.MAIL_PROVIDER, voice: !!env.AZURE_SPEECH_KEY, voices: { en: !!env.AZURE_SPEECH_KEY, spitch: !!env.SPITCH_API_KEY, awarri: !!env.AWARRI_API_KEY, clone: await cloneLangs(env) }, heygen: !!env.HEYGEN_API_KEY });
       const mm = /^\/media\/([a-f0-9]{32})\.mp3$/.exec(path);
       if (mm && M === "GET") { await ensureSchema(env); return await media(env, mm[1], cors); }
