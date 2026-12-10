@@ -473,9 +473,18 @@ async function safeguardInternal(req, env, path) {
 async function catalogue(env) {
   if (CATALOGUE && Date.now() - catalogueAt < 10 * 60_000) return CATALOGUE;
   const site = (env.SITE_URL || "https://teachercpd.bsoedu.org").replace(/\/$/, "");
-  const r = await fetch(`${site}/content/programmes.json`, { cf: { cacheTtl: 300 } });
-  if (!r.ok) throw new HttpError(502, `Could not load the programme catalogue (${r.status})`);
-  CATALOGUE = await r.json(); catalogueAt = Date.now();
+  // The site first; if it cannot be reached (e.g. while an address moves), the same file from the GitHub repository.
+  const urls = [`${site}/content/programmes.json`, "https://raw.githubusercontent.com/NigeriaStudentCenter/trcn/main/content/programmes.json"];
+  let last = 0;
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { cf: { cacheTtl: 300 } });
+      if (r.ok) { const j = await r.json(); if (j && typeof j === "object") { CATALOGUE = j; catalogueAt = Date.now(); return CATALOGUE; } }
+      last = r.status;
+    } catch (e) { last = e.message; }
+  }
+  if (CATALOGUE) return CATALOGUE;   // keep serving the last good copy
+  throw new HttpError(502, `Could not load the programme catalogue (${last})`);
   return CATALOGUE;
 }
 
